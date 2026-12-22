@@ -124,7 +124,7 @@
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between">
+                        <div class="flex items-center justify-between gap-4">
                             <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#667085]">
                                 <input
                                     type="checkbox"
@@ -134,6 +134,12 @@
                                 >
                                 <span>Remember me</span>
                             </label>
+                            <a
+                                href="{{ route('password.request') }}"
+                                class="text-sm font-medium text-[#242718] underline decoration-[#D2FF4C] decoration-2 underline-offset-4 transition hover:text-[#596A19]"
+                            >
+                                Forgot password?
+                            </a>
                         </div>
 
                         <button
