@@ -35,7 +35,7 @@
                         required
                         autofocus
                         autocomplete="email"
-                        class="min-h-14 w-full rounded-xl border border-[#D8DDE5] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#D2FF4C] focus:ring-4 focus:ring-[#D2FF4C]/40"
+                        class="min-h-14 w-full rounded-xl border border-[#E4E7EC] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#B7C963] focus:outline-none focus:ring-0 focus:shadow-none"
                         placeholder="Email Address"
                     >
                 </div>

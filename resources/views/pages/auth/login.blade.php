@@ -72,7 +72,7 @@
                                 type="password"
                                 required
                                 autocomplete="current-password"
-                                class="min-h-14 w-full rounded-xl border border-[#D8DDE5] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#D2FF4C] focus:ring-4 focus:ring-[#D2FF4C]/40"
+                                class="min-h-14 w-full rounded-xl border border-[#E4E7EC] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#B7C963] focus:outline-none focus:ring-0 focus:shadow-none"
                                 placeholder="Enter access password"
                             >
                         </div>
@@ -95,7 +95,7 @@
                                 value="{{ old('email') }}"
                                 required
                                 autocomplete="email"
-                                class="min-h-14 w-full rounded-xl border border-[#D8DDE5] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#D2FF4C] focus:ring-4 focus:ring-[#D2FF4C]/40"
+                                class="min-h-14 w-full rounded-xl border border-[#E4E7EC] bg-white px-5 py-3.5 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#B7C963] focus:outline-none focus:ring-0 focus:shadow-none"
                                 placeholder="Email Address"
                             >
                         </div>
@@ -109,7 +109,7 @@
                                     :type="showPassword ? 'text' : 'password'"
                                     required
                                     autocomplete="current-password"
-                                    class="min-h-14 w-full rounded-xl border border-[#D8DDE5] bg-white py-3.5 pl-5 pr-14 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#D2FF4C] focus:ring-4 focus:ring-[#D2FF4C]/40"
+                                    class="min-h-14 w-full rounded-xl border border-[#E4E7EC] bg-white py-3.5 pl-5 pr-14 text-base text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#B7C963] focus:outline-none focus:ring-0 focus:shadow-none"
                                     placeholder="Password"
                                 >
                                 <button
@@ -144,7 +144,7 @@
 
                         <button
                             type="submit"
-                            class="min-h-14 w-full rounded-xl bg-black px-5 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-[#202124] focus:outline-none focus:ring-4 focus:ring-black/15"
+                            class="min-h-14 w-full cursor-pointer rounded-xl bg-black px-5 py-3.5 text-base font-semibold text-white shadow-sm transition hover:bg-[#202124] focus:outline-none focus:ring-4 focus:ring-black/15"
                         >
                             Sign In
                         </button>
