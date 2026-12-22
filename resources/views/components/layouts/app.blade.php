@@ -186,30 +186,46 @@
 
             {{-- Sidebar Footer — user + logout only --}}
             <div class="p-3 shrink-0" style="border-top: 1px solid rgba(0,0,0,0.08);">
-                <div class="flex items-center gap-3 px-2 py-2 rounded-[10px] mb-1" style="background: rgba(0,0,0,0.06);">
-                    <div class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background: #1A2332; color: #D2FF4C;">
+
+                {{-- User block --}}
+                <div class="flex items-center gap-2.5 px-2 py-2.5 rounded-xl mb-1" style="background: rgba(0,0,0,0.05);">
+                    <div class="w-8 h-8 rounded-lg text-xs font-bold flex items-center justify-center shrink-0" style="background: #1A2332; color: #D2FF4C;">
                         {{ $currentUserInitials }}
                     </div>
                     <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold truncate" style="color:#1A2332;">{{ $currentUserName }}</div>
-                        <div class="text-[11px] truncate" style="color: rgba(0,0,0,0.45);">{{ auth()->user()->designation }}</div>
+                        <div class="text-xs font-semibold truncate" style="color:#1A2332; line-height:1.3;">{{ $currentUserName }}</div>
+                        <div class="text-[10px] truncate mt-0.5" style="color: rgba(0,0,0,0.4);">{{ auth()->user()->designation }}</div>
                     </div>
+                    <form x-show="!sidebarCollapsed" method="POST" action="{{ route('logout') }}" class="shrink-0">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="w-7 h-7 rounded-lg flex items-center justify-center transition-all"
+                            style="color: rgba(0,0,0,0.35); background: transparent;"
+                            onmouseover="this.style.background='rgba(220,38,38,0.1)';this.style.color='#DC2626'"
+                            onmouseout="this.style.background='transparent';this.style.color='rgba(0,0,0,0.35)'"
+                            title="Sign Out"
+                        >
+                            <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+                        </button>
+                    </form>
                 </div>
 
-                <form method="POST" action="{{ route('logout') }}">
+                {{-- Collapsed sign out --}}
+                <form x-show="sidebarCollapsed" method="POST" action="{{ route('logout') }}" x-cloak>
                     @csrf
                     <button
                         type="submit"
-                        class="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-xs font-medium transition-all min-h-[40px]"
-                        style="color: rgba(0,0,0,0.5);"
-                        onmouseover="this.style.background='rgba(0,0,0,0.07)';this.style.color='rgba(0,0,0,0.5)'"
-                        onmouseout="this.style.background='transparent';this.style.color='rgba(0,0,0,0.5)'"
+                        class="w-full flex items-center justify-center py-2 rounded-xl transition-all"
+                        style="color: rgba(0,0,0,0.35);"
+                        onmouseover="this.style.background='rgba(220,38,38,0.1)';this.style.color='#DC2626'"
+                        onmouseout="this.style.background='transparent';this.style.color='rgba(0,0,0,0.35)'"
                         title="Sign Out"
                     >
-                        <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
-                        <span x-show="!sidebarCollapsed">Sign Out</span>
+                        <i data-lucide="log-out" style="width:15px;height:15px;"></i>
                     </button>
                 </form>
+
             </div>
         </aside>
 
