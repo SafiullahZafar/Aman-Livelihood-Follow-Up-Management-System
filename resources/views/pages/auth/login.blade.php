@@ -2,7 +2,7 @@
     <main class="min-h-screen lg:grid lg:grid-cols-2">
         <section
             aria-labelledby="brand-heading"
-            class="relative isolate flex min-h-[480px] flex-col overflow-hidden bg-gradient-to-br from-[#102C26] via-[#152B3C] to-[#10243A] px-6 py-7 text-white sm:px-10 sm:py-9 lg:min-h-screen lg:px-14 lg:py-12 xl:px-20"
+            class="relative isolate flex min-h-0 flex-col overflow-hidden bg-gradient-to-br from-[#102C26] via-[#152B3C] to-[#10243A] px-6 py-5 text-white sm:px-10 sm:py-6 lg:min-h-screen lg:px-14 lg:py-12 xl:px-20"
         >
             <div class="pointer-events-none absolute -right-28 -top-28 -z-10 h-96 w-96 rounded-full border-[48px] border-white/[0.04]"></div>
             <div class="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full border-[56px] border-emerald-400/[0.06]"></div>
@@ -17,7 +17,7 @@
                 </div>
             </div>
 
-            <div class="relative z-10 my-auto max-w-xl py-12 lg:py-16">
+            <div class="relative z-10 my-auto hidden max-w-xl py-12 lg:block lg:py-16">
                 <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-medium text-emerald-100">
                     <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
                     Demonstration environment
@@ -45,13 +45,13 @@
                 </div>
             </div>
 
-            <div class="relative z-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+            <div class="relative z-10 hidden flex-col gap-2 border-t border-white/10 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between lg:flex">
                 <span>Demonstration Date: 21 December 2026</span>
                 <span>Developed by <span class="font-medium text-white">Pixora Softtech</span></span>
             </div>
         </section>
 
-        <section class="flex min-h-screen items-center justify-center bg-white px-6 py-12 sm:px-10 lg:px-14 xl:px-20">
+        <section class="flex min-h-0 items-center justify-center bg-white px-6 py-8 sm:px-10 sm:py-10 lg:min-h-screen lg:px-14 lg:py-12 xl:px-20">
             <div class="mx-auto w-full max-w-[500px]">
                 <header class="mb-8">
                     <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#087F5B]">Aman Livelihood</p>
