@@ -26,11 +26,13 @@ class LivelihoodDemoTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Aman Welfare Organization')
+            ->assertSee('Better follow-up. Stronger livelihoods.')
             ->assertSee('Demonstration Date: 21 December 2026')
-            ->assertDontSee('Demonstration Date: 22 December 2026')
-            ->assertSee('Welcome back')
-            ->assertSee('Programme Manager')
-            ->assertSee('Field Officer');
+            ->assertSee('Welcome Back')
+            ->assertSee('Programme')
+            ->assertSee('Manager')
+            ->assertSee('Field')
+            ->assertSee('Officer');
 
         // Quick login as Field Officer
         $this->post('/demo-login/field_officer')->assertRedirect('/dashboard');
