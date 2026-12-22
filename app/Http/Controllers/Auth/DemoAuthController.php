@@ -30,8 +30,6 @@ class DemoAuthController extends Controller
         return view('pages.auth.login', [
             'gatePasswordConfigured' => $gatePasswordConfigured,
             'gateUnlocked' => $gateUnlocked,
-            'managerAccount' => config('demo.accounts.programme_manager'),
-            'officerAccount' => config('demo.accounts.field_officer'),
         ]);
     }
 
@@ -74,6 +72,7 @@ class DemoAuthController extends Controller
         }
 
         $request->session()->regenerate();
+        $request->session()->forget('demo_identity');
         $this->workspaceService->currentWorkspace($request);
 
         return redirect()->intended(route('dashboard'))
@@ -97,10 +96,11 @@ class DemoAuthController extends Controller
 
         Auth::login($user);
         $request->session()->regenerate();
+        $request->session()->put('demo_identity', true);
         $this->workspaceService->currentWorkspace($request);
 
         return redirect()->route('dashboard')
-            ->with('success', "Exploring as {$user->name} ({$user->designation}).");
+            ->with('success', "Exploring as Demo ({$user->designation}).");
     }
 
     public function switchPerspective(Request $request): RedirectResponse
@@ -119,7 +119,9 @@ class DemoAuthController extends Controller
             $request->session()->put(DemoWorkspaceService::SESSION_KEY, $workspaceKey);
         }
 
-        return back()->with('success', "Switched perspective to {$targetUser->name} ({$targetUser->designation}).");
+        $displayName = $request->session()->get('demo_identity', false) ? 'Demo' : $targetUser->name;
+
+        return back()->with('success', "Switched perspective to {$displayName} ({$targetUser->designation}).");
     }
 
     public function logout(Request $request): RedirectResponse

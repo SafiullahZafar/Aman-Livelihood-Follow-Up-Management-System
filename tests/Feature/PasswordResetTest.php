@@ -22,6 +22,7 @@ class PasswordResetTest extends TestCase
 
         $this->get(route('password.request'))
             ->assertOk()
+            ->assertSee('Aman Welfare Organization')
             ->assertSee('Forgot your password?')
             ->assertSee(route('password.email'));
     }

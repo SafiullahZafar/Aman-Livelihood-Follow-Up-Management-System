@@ -19,6 +19,9 @@ return [
     */
     'access_password' => env('DEMO_ACCESS_PASSWORD', ''),
 
+    'organization_name' => 'Aman Welfare Organization',
+    'demo_organization_name' => 'Demo Welfare',
+
     /*
     |--------------------------------------------------------------------------
     | Demonstration Accounts

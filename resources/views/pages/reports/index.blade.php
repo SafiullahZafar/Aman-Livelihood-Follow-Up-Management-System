@@ -3,7 +3,7 @@
         {{-- Print Header (A4) --}}
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-[#087F5B]">Aman Welfare Organization &bull; Livelihood Programme</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#087F5B]">{{ $organizationName }} &bull; Livelihood Programme</div>
                 <h2 class="text-xl font-bold text-[#182230] mt-0.5">Three-Month Business Progress Report</h2>
                 <p class="mt-1 text-xs text-[#667085]">
                     Report Date: {{ $demoDate->format('d F Y') }} &bull; Prepared for Programme Management

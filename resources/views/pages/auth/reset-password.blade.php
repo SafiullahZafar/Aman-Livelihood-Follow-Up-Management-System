@@ -9,7 +9,7 @@
             <header class="mb-8">
                 <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#242718]">
                     <span class="h-2 w-2 rounded-full bg-[#D2FF4C]"></span>
-                    Aman Livelihood
+                    {{ config('demo.organization_name') }}
                 </p>
                 <h1 class="mt-2 text-3xl font-bold tracking-tight text-[#182230] sm:text-4xl">Set a new password</h1>
                 <p class="mt-3 text-base leading-6 text-[#667085]">Choose a new password for your account.</p>

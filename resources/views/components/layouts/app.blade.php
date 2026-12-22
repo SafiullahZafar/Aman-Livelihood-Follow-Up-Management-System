@@ -9,7 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ $title }} — Aman Livelihood Management</title>
+    <title>{{ $title }} — {{ $organizationName }} Livelihood Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -59,7 +59,7 @@
                         <i data-lucide="sprout" class="w-5 h-5 text-white"></i>
                     </div>
                     <div x-show="!sidebarCollapsed" x-cloak class="min-w-0">
-                        <div class="text-sm font-semibold tracking-tight text-white truncate">Aman Welfare</div>
+                        <div class="text-sm font-semibold tracking-tight text-white truncate">{{ $organizationName }}</div>
                         <div class="text-[11px] text-slate-300 truncate">Livelihood Management</div>
                     </div>
                 </a>
@@ -170,10 +170,10 @@
             <div class="p-3 border-t border-white/10 space-y-2 shrink-0">
                 <div class="flex items-center gap-3 px-2 py-2 rounded-[10px] bg-white/5">
                     <div class="w-9 h-9 rounded-full bg-[#087F5B] text-white font-semibold text-xs flex items-center justify-center shrink-0">
-                        {{ auth()->user()->avatar_initials }}
+                        {{ $currentUserInitials }}
                     </div>
                     <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold text-white truncate">{{ auth()->user()->name }}</div>
+                        <div class="text-xs font-semibold text-white truncate">{{ $currentUserName }}</div>
                         <div class="text-[11px] text-slate-300 truncate">{{ auth()->user()->designation }}</div>
                     </div>
                 </div>
@@ -314,10 +314,10 @@
                             class="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] transition-colors min-h-[44px]"
                         >
                             <div class="w-8 h-8 rounded-full bg-[#087F5B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
-                                {{ auth()->user()->avatar_initials }}
+                                {{ $currentUserInitials }}
                             </div>
                             <div class="hidden sm:block text-left">
-                                <div class="text-xs font-semibold text-[#182230] leading-tight">{{ auth()->user()->name }}</div>
+                                <div class="text-xs font-semibold text-[#182230] leading-tight">{{ $currentUserName }}</div>
                                 <div class="text-[11px] text-[#667085] leading-tight">{{ auth()->user()->designation }}</div>
                             </div>
                             <i data-lucide="chevron-down" class="w-4 h-4 text-[#667085] hidden sm:block"></i>
@@ -330,7 +330,7 @@
                             class="absolute right-0 mt-2 w-60 bg-white rounded-[12px] shadow-lg border border-[#E4E7EC] py-2 z-50"
                         >
                             <div class="px-4 py-2 border-b border-[#E4E7EC]">
-                                <div class="text-xs font-semibold text-[#182230]">{{ auth()->user()->name }}</div>
+                                <div class="text-xs font-semibold text-[#182230]">{{ $currentUserName }}</div>
                                 <div class="text-[11px] text-[#667085]">{{ auth()->user()->email }}</div>
                             </div>
 
@@ -374,7 +374,7 @@
 
             {{-- Footer --}}
             <footer class="px-4 sm:px-6 py-4 border-t border-[#E4E7EC] bg-white text-xs text-[#667085] flex flex-col sm:flex-row items-center justify-between gap-2 no-print">
-                <div>Aman Welfare Organization &mdash; Livelihood Follow-Up Management System</div>
+                <div>{{ $organizationName }} &mdash; Livelihood Follow-Up Management System</div>
                 <div>Developed by <span class="font-semibold text-[#182230]">Pixora Softtech</span></div>
             </footer>
         </div>

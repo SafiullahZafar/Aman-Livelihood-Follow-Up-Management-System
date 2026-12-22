@@ -3,7 +3,7 @@
         {{-- Page Header --}}
         <div>
             <h2 class="text-xl font-bold text-[#182230]">Businesses</h2>
-            <p class="mt-1 text-sm text-[#667085]">Monitor small enterprises established through Aman Welfare livelihood programmes.</p>
+            <p class="mt-1 text-sm text-[#667085]">Monitor small enterprises established through {{ $organizationName }} livelihood programmes.</p>
         </div>
 
         {{-- Summary Cards --}}

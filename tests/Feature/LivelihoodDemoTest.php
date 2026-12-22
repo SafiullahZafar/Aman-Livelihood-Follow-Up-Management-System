@@ -26,6 +26,7 @@ class LivelihoodDemoTest extends TestCase
         $this->get('/login')
             ->assertOk()
             ->assertSee('Aman Welfare Organization')
+            ->assertSee('Demo')
             ->assertSee('Better follow-up. Stronger livelihoods.')
             ->assertSee('Demonstration Date: 21 December 2026')
             ->assertSee('Welcome Back')
@@ -36,7 +37,7 @@ class LivelihoodDemoTest extends TestCase
 
         // Quick login as Field Officer
         $this->post('/demo-login/field_officer')->assertRedirect('/dashboard');
-        $this->get('/dashboard')->assertOk()->assertSee('Ayesha Khan');
+        $this->get('/dashboard')->assertOk()->assertSee('Demo')->assertSee('Demo Welfare');
         $this->get('/beneficiaries')->assertOk()->assertSee('Fatima Bibi');
         $this->get('/businesses')->assertOk()->assertSee('Fatima Home Tailoring');
 
@@ -45,8 +46,48 @@ class LivelihoodDemoTest extends TestCase
 
         // Switch perspective to Programme Manager
         $this->post('/demo/switch-perspective')->assertRedirect();
-        $this->get('/reports')->assertOk()->assertSee('Three-Month Business Progress Report');
+        $this->get('/dashboard')->assertOk()->assertSee('Demo');
+        $this->get('/reports')
+            ->assertOk()
+            ->assertSee('Demo Welfare')
+            ->assertSee('Three-Month Business Progress Report');
         $this->get('/reports/export-csv')->assertOk();
+    }
+
+    public function test_demo_shortcut_uses_demo_label_but_regular_login_uses_real_name(): void
+    {
+        $officer = User::where('email', config('demo.accounts.field_officer.email'))->firstOrFail();
+
+        $this->post('/demo-login/field_officer')
+            ->assertRedirect('/dashboard')
+            ->assertSessionHas('success', 'Exploring as Demo (Field Officer).');
+
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSeeText('Welcome back, Demo')
+            ->assertSee('Demo Welfare')
+            ->assertDontSee('Aman Welfare Organization');
+
+        $this->assertDatabaseHas('users', [
+            'id' => $officer->id,
+            'name' => 'Ayesha Khan',
+            'avatar_initials' => 'AK',
+        ]);
+
+        $this->post('/logout')->assertRedirect('/login');
+
+        $this->post('/login', [
+            'email' => $officer->email,
+            'password' => config('demo.accounts.field_officer.password'),
+        ])
+            ->assertRedirect('/dashboard')
+            ->assertSessionHas('success', 'Signed in as Ayesha Khan (Field Officer).');
+
+        $this->get('/dashboard')
+            ->assertOk()
+            ->assertSeeText('Welcome back, Ayesha Khan')
+            ->assertSee('Aman Welfare Organization')
+            ->assertDontSee('Demo Welfare');
     }
 
     public function test_baseline_three_month_totals_and_pages_render_accurately(): void

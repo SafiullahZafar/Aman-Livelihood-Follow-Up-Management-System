@@ -125,7 +125,7 @@ class FollowUpVisitController extends Controller
 
         if (! $request->user()->can('conduct', $followUpVisit)) {
             return redirect()->route('follow-ups.show', $followUpVisit)
-                ->with('error', 'Only the assigned Field Officer can conduct a scheduled visit. Switch perspective to Ayesha Khan to conduct this visit.');
+                ->with('error', 'Only the assigned Field Officer can conduct a scheduled visit. Switch to the Field Officer perspective to continue.');
         }
 
         $followUpVisit->load(['beneficiary', 'business', 'assignedOfficer']);

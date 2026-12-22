@@ -3,7 +3,7 @@
         {{-- Page Header --}}
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h2 class="text-xl font-bold text-[#182230]">Welcome back, {{ auth()->user()->name }}</h2>
+                <h2 class="text-xl font-bold text-[#182230]">Welcome back, {{ $currentUserName }}</h2>
                 <p class="mt-1 text-sm text-[#667085]">
                     Programme overview for Women's Sustainable Livelihood Programme &mdash; tracking business sustainability and field follow-ups.
                 </p>

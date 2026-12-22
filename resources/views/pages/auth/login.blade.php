@@ -12,7 +12,7 @@
                     <i data-lucide="sprout" class="h-6 w-6 text-[#10110D]"></i>
                 </div>
                 <div>
-                    <div class="text-sm font-semibold tracking-tight sm:text-base">Aman Welfare Organization</div>
+                    <div class="text-sm font-semibold tracking-tight sm:text-base">{{ config('demo.organization_name') }}</div>
                     <div class="text-xs text-slate-300">Pakistan · Livelihood Programmes</div>
                 </div>
             </div>
@@ -52,7 +52,7 @@
                 <header class="mb-8">
                     <p class="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-[#242718]">
                         <span class="h-2 w-2 rounded-full bg-[#D2FF4C]"></span>
-                        Aman Livelihood
+                        {{ config('demo.organization_name') }}
                     </p>
                     <h2 class="mt-2 text-3xl font-bold tracking-tight text-[#182230] sm:text-4xl">Welcome Back</h2>
                     <p class="mt-2 text-base text-[#667085]">Sign in to continue to your workspace.</p>
@@ -162,8 +162,11 @@
                                     type="submit"
                                     class="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-xl border border-[#D8DDE5] bg-white px-3 py-3 text-sm font-medium text-[#344054] transition hover:border-[#98A2B3] hover:bg-[#F9FAFB] focus:outline-none focus:ring-4 focus:ring-[#D2FF4C]/40"
                                 >
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#11130E] text-[10px] font-semibold text-white">{{ $managerAccount['avatar_initials'] }}</span>
-                                    <span class="text-left leading-tight">Programme<br>Manager</span>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#11130E] text-[10px] font-semibold text-white">DM</span>
+                                    <span class="text-left leading-tight">
+                                        <span class="block font-semibold">Demo</span>
+                                        <span class="block text-xs">Programme Manager</span>
+                                    </span>
                                 </button>
                             </form>
                             <form method="POST" action="{{ route('demo.quick-login', 'field_officer') }}">
@@ -172,8 +175,11 @@
                                     type="submit"
                                     class="flex min-h-[60px] w-full items-center justify-center gap-2 rounded-xl border border-[#D8DDE5] bg-white px-3 py-3 text-sm font-medium text-[#344054] transition hover:border-[#98A2B3] hover:bg-[#F9FAFB] focus:outline-none focus:ring-4 focus:ring-[#D2FF4C]/40"
                                 >
-                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#D2FF4C] text-[10px] font-semibold text-[#11130E]">{{ $officerAccount['avatar_initials'] }}</span>
-                                    <span class="text-left leading-tight">Field<br>Officer</span>
+                                    <span class="flex h-8 w-8 items-center justify-center rounded-full bg-[#D2FF4C] text-[10px] font-semibold text-[#11130E]">DM</span>
+                                    <span class="text-left leading-tight">
+                                        <span class="block font-semibold">Demo</span>
+                                        <span class="block text-xs">Field Officer</span>
+                                    </span>
                                 </button>
                             </form>
                         </div>

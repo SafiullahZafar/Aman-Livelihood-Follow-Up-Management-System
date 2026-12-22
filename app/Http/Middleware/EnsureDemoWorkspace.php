@@ -66,6 +66,13 @@ class EnsureDemoWorkspace
         View::share('demoWorkspace', $workspace);
         View::share('demoDate', $demoDate);
         View::share('demoNotifications', $notifications);
+        $isDemoIdentity = $request->session()->get('demo_identity', false);
+        View::share(
+            'organizationName',
+            $isDemoIdentity ? config('demo.demo_organization_name') : config('demo.organization_name')
+        );
+        View::share('currentUserName', $isDemoIdentity ? 'Demo' : $request->user()->name);
+        View::share('currentUserInitials', $isDemoIdentity ? 'DM' : $request->user()->avatar_initials);
 
         return $next($request);
     }
