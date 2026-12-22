@@ -51,17 +51,17 @@
                 mobileMenuOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
             ]"
             class="fixed inset-y-0 left-0 z-50 w-64 flex flex-col text-white transition-all duration-200 ease-in-out no-print overflow-hidden"
-            style="background: #0D1B26;"
+            style="background: #F0F2F5;"
         >
             {{-- Organization Brand --}}
-            <div class="flex items-center justify-between h-16 px-4 shrink-0" style="border-bottom: 1px solid rgba(255,255,255,0.06);">
+            <div class="flex items-center justify-between h-16 px-4 shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
                     <div class="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style="background: #D2FF4C;">
                         <i data-lucide="sprout" class="w-5 h-5" style="color: #0D1B26;"></i>
                     </div>
                     <div x-show="!sidebarCollapsed" x-cloak class="min-w-0">
-                        <div class="text-sm font-semibold tracking-tight text-white truncate">{{ $organizationName }}</div>
-                        <div class="text-[11px] truncate" style="color: rgba(255,255,255,0.35);">Livelihood Management</div>
+                        <div class="text-sm font-semibold tracking-tight truncate" style="color:#1A2332;">{{ $organizationName }}</div>
+                        <div class="text-[11px] truncate" style="color: rgba(0,0,0,0.65);">Livelihood Management</div>
                     </div>
                 </a>
                 <button
@@ -80,41 +80,45 @@
 
                 {{-- OVERVIEW --}}
                 <div>
-                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest" style="color: rgba(255,255,255,0.25);">
+                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-normal uppercase tracking-widest" style="color: rgba(0,0,0,0.65);">
                         Overview
                     </div>
                     <a href="{{ route('dashboard') }}"
                         class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                        style="{{ request()->routeIs('dashboard') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
-                        onmouseover="if(!this.classList.contains('active-nav'))this.style.color='rgba(255,255,255,0.9)'"
-                        onmouseout="if(!this.classList.contains('active-nav'))this.style.color='rgba(255,255,255,0.5)'"
+                        style="{{ request()->routeIs('dashboard') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                        onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                        
                         title="Dashboard"
                     >
-                        <i data-lucide="layout-dashboard" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('dashboard') ? 'color:#D2FF4C;' : '' }}"></i>
+                        <i data-lucide="layout-dashboard" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('dashboard') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                         <span x-show="!sidebarCollapsed" class="truncate">Dashboard</span>
                     </a>
                 </div>
 
                 {{-- PROGRAMME --}}
                 <div>
-                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest" style="color: rgba(255,255,255,0.25);">
+                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-normal uppercase tracking-widest" style="color: rgba(0,0,0,0.65);">
                         Programme
                     </div>
                     <div class="space-y-0.5">
                         <a href="{{ route('beneficiaries.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('beneficiaries.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('beneficiaries.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Beneficiaries"
                         >
-                            <i data-lucide="users" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('beneficiaries.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="users" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('beneficiaries.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Beneficiaries</span>
                         </a>
                         <a href="{{ route('businesses.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('businesses.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('businesses.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Businesses"
                         >
-                            <i data-lucide="store" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('businesses.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="store" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('businesses.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Businesses</span>
                         </a>
                     </div>
@@ -122,32 +126,38 @@
 
                 {{-- FIELD OPERATIONS --}}
                 <div>
-                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest" style="color: rgba(255,255,255,0.25);">
+                    <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-normal uppercase tracking-widest" style="color: rgba(0,0,0,0.65);">
                         Field Operations
                     </div>
                     <div class="space-y-0.5">
                         <a href="{{ route('follow-ups.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('follow-ups.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('follow-ups.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Follow-Up Visits"
                         >
-                            <i data-lucide="clipboard-check" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('follow-ups.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="clipboard-check" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('follow-ups.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Follow-Up Visits</span>
                         </a>
                         <a href="{{ route('visit-schedule.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('visit-schedule.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('visit-schedule.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Visit Schedule"
                         >
-                            <i data-lucide="calendar-days" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('visit-schedule.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="calendar-days" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('visit-schedule.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Visit Schedule</span>
                         </a>
                         <a href="{{ route('support-requests.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('support-requests.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('support-requests.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Support Requests"
                         >
-                            <i data-lucide="life-buoy" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('support-requests.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="life-buoy" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('support-requests.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Support Requests</span>
                         </a>
                     </div>
@@ -156,15 +166,17 @@
                 {{-- ANALYTICS --}}
                 @if(auth()->user()->isProgrammeManager())
                     <div>
-                        <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-bold uppercase tracking-widest" style="color: rgba(255,255,255,0.25);">
+                        <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-normal uppercase tracking-widest" style="color: rgba(0,0,0,0.65);">
                             Analytics
                         </div>
                         <a href="{{ route('reports.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="{{ request()->routeIs('reports.*') ? 'background: rgba(210,255,76,0.12); color: #D2FF4C;' : 'color: rgba(255,255,255,0.5);' }}"
+                            style="{{ request()->routeIs('reports.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                            onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                            
                             title="Progress Reports"
                         >
-                            <i data-lucide="bar-chart-3" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('reports.*') ? 'color:#D2FF4C;' : '' }}"></i>
+                            <i data-lucide="bar-chart-3" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('reports.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Progress Reports</span>
                         </a>
                     </div>
@@ -173,14 +185,14 @@
             </nav>
 
             {{-- Sidebar Footer — user + logout only --}}
-            <div class="p-3 shrink-0" style="border-top: 1px solid rgba(255,255,255,0.06);">
-                <div class="flex items-center gap-3 px-2 py-2 rounded-[10px] mb-1" style="background: rgba(255,255,255,0.05);">
-                    <div class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background: #D2FF4C; color: #0D1B26;">
+            <div class="p-3 shrink-0" style="border-top: 1px solid rgba(0,0,0,0.08);">
+                <div class="flex items-center gap-3 px-2 py-2 rounded-[10px] mb-1" style="background: rgba(0,0,0,0.06);">
+                    <div class="w-8 h-8 rounded-full text-xs font-bold flex items-center justify-center shrink-0" style="background: #1A2332; color: #D2FF4C;">
                         {{ $currentUserInitials }}
                     </div>
                     <div x-show="!sidebarCollapsed" class="min-w-0 flex-1">
-                        <div class="text-xs font-semibold text-white truncate">{{ $currentUserName }}</div>
-                        <div class="text-[11px] truncate" style="color: rgba(255,255,255,0.35);">{{ auth()->user()->designation }}</div>
+                        <div class="text-xs font-semibold truncate" style="color:#1A2332;">{{ $currentUserName }}</div>
+                        <div class="text-[11px] truncate" style="color: rgba(0,0,0,0.45);">{{ auth()->user()->designation }}</div>
                     </div>
                 </div>
 
@@ -189,9 +201,9 @@
                     <button
                         type="submit"
                         class="w-full flex items-center gap-3 px-3 py-2 rounded-[10px] text-xs font-medium transition-all min-h-[40px]"
-                        style="color: rgba(255,255,255,0.35);"
-                        onmouseover="this.style.background='rgba(255,255,255,0.07)';this.style.color='rgba(255,255,255,0.75)'"
-                        onmouseout="this.style.background='transparent';this.style.color='rgba(255,255,255,0.35)'"
+                        style="color: rgba(0,0,0,0.5);"
+                        onmouseover="this.style.background='rgba(0,0,0,0.07)';this.style.color='rgba(0,0,0,0.5)'"
+                        onmouseout="this.style.background='transparent';this.style.color='rgba(0,0,0,0.5)'"
                         title="Sign Out"
                     >
                         <i data-lucide="log-out" class="w-4 h-4 shrink-0"></i>
