@@ -1,0 +1,386 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\ActivityLog;
+use App\Models\AssistanceRecord;
+use App\Models\Beneficiary;
+use App\Models\Business;
+use App\Models\DemoWorkspace;
+use App\Models\FollowUpVisit;
+use App\Models\Programme;
+use App\Models\SupportRequest;
+use App\Models\User;
+use Carbon\Carbon;
+use Database\Seeders\BaselineDemoSeeder;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+
+class DemoWorkspaceService
+{
+    public const SESSION_KEY = 'demo_workspace_key';
+
+    public static function demoNow(): Carbon
+    {
+        return Carbon::parse(config('demo.fixed_date', '2026-12-22'))->startOfDay();
+    }
+
+    public function ensureBaselineExists(): DemoWorkspace
+    {
+        $baseline = DemoWorkspace::where('is_baseline', true)->first();
+
+        if (! $baseline) {
+            app(BaselineDemoSeeder::class)->run();
+            $baseline = DemoWorkspace::where('is_baseline', true)->firstOrFail();
+        }
+
+        return $baseline;
+    }
+
+    public function currentWorkspace(?Request $request = null): DemoWorkspace
+    {
+        $this->ensureBaselineExists();
+
+        $session = $request ? $request->session() : session();
+        $key = $session->get(self::SESSION_KEY);
+
+        if ($key) {
+            $workspace = DemoWorkspace::where('workspace_key', $key)
+                ->where('is_baseline', false)
+                ->first();
+
+            if ($workspace) {
+                $workspace->update(['last_accessed_at' => now()]);
+                return $workspace;
+            }
+        }
+
+        $newKey = (string) Str::uuid();
+        $workspace = $this->createIsolatedWorkspace($newKey);
+        $session->put(self::SESSION_KEY, $newKey);
+
+        return $workspace;
+    }
+
+    public function createIsolatedWorkspace(string $workspaceKey): DemoWorkspace
+    {
+        $baseline = $this->ensureBaselineExists();
+
+        return DB::transaction(function () use ($baseline, $workspaceKey) {
+            $workspace = DemoWorkspace::create([
+                'workspace_key' => $workspaceKey,
+                'is_baseline' => false,
+                'last_accessed_at' => now(),
+            ]);
+
+            $this->cloneBaselineInto($baseline, $workspace);
+
+            return $workspace;
+        });
+    }
+
+    public function resetWorkspace(DemoWorkspace $workspace): void
+    {
+        $baseline = $this->ensureBaselineExists();
+
+        DB::transaction(function () use ($baseline, $workspace) {
+            $workspace->activityLogs()->delete();
+            $workspace->supportRequests()->delete();
+            $workspace->followUpVisits()->delete();
+            $workspace->assistanceRecords()->delete();
+            $workspace->businesses()->delete();
+            $workspace->beneficiaries()->delete();
+            $workspace->programmes()->delete();
+
+            $this->cloneBaselineInto($baseline, $workspace);
+            $workspace->update(['last_accessed_at' => now()]);
+        });
+    }
+
+    public function reopenMonthThree(DemoWorkspace $workspace, ?User $actor = null): void
+    {
+        DB::transaction(function () use ($workspace, $actor) {
+            $business = $workspace->businesses()->firstOrFail();
+
+            $monthThree = $workspace->followUpVisits()
+                ->where('business_id', $business->id)
+                ->where('follow_up_number', 3)
+                ->firstOrFail();
+
+            $monthTwo = $workspace->followUpVisits()
+                ->where('business_id', $business->id)
+                ->where('follow_up_number', 2)
+                ->first();
+
+            // Remove dependent Month 4+ visits and any support requests linked to Month 3+
+            $dependentVisits = $workspace->followUpVisits()
+                ->where('business_id', $business->id)
+                ->where('follow_up_number', '>=', 4)
+                ->get();
+
+            foreach ($dependentVisits as $depVisit) {
+                $workspace->supportRequests()->where('follow_up_visit_id', $depVisit->id)->delete();
+                $workspace->activityLogs()->where('follow_up_visit_id', $depVisit->id)->delete();
+                $depVisit->delete();
+            }
+
+            $workspace->supportRequests()->where('follow_up_visit_id', $monthThree->id)->delete();
+            $workspace->activityLogs()->where('follow_up_visit_id', $monthThree->id)->delete();
+
+            // Reopen Month 3 as a scheduled visit on the fixed demo date (22 Dec 2026)
+            $monthThree->update([
+                'scheduled_date' => '2026-12-22',
+                'visit_date' => null,
+                'visit_status' => FollowUpVisit::STATUS_SCHEDULED,
+                'visit_type' => null,
+                'purpose' => 'Month 3 Follow-Up Assessment',
+                'previous_agreed_action' => $monthTwo?->next_agreed_action ?? 'Arrange additional supplies and introduce weekly stock monitoring.',
+                'previous_action_completed' => null,
+                'previous_action_remarks' => null,
+                'is_operational' => null,
+                'equipment_functional' => null,
+                'equipment_used_regularly' => null,
+                'beneficiary_active' => null,
+                'raw_materials_available' => null,
+                'has_operational_difficulties' => null,
+                'operational_difficulties_description' => null,
+                'customers_count' => null,
+                'monthly_revenue' => null,
+                'monthly_expenses' => null,
+                'monthly_net_profit' => null,
+                'performance_comparison' => null,
+                'financial_remarks' => null,
+                'has_challenges' => null,
+                'challenge_description' => null,
+                'requires_support' => false,
+                'support_type' => null,
+                'support_description' => null,
+                'support_priority' => null,
+                'overall_business_status' => null,
+                'officer_observations' => null,
+                'beneficiary_feedback' => null,
+                'recommended_action' => null,
+                'next_agreed_action' => null,
+                'responsible_person' => null,
+                'next_follow_up_date' => null,
+                'is_draft' => false,
+                'draft_payload' => null,
+                'submitted_at' => null,
+            ]);
+
+            $this->recalculateBusinessFromVisits($business);
+
+            ActivityLog::create([
+                'demo_workspace_id' => $workspace->id,
+                'business_id' => $business->id,
+                'beneficiary_id' => $business->beneficiary_id,
+                'follow_up_visit_id' => $monthThree->id,
+                'actor_id' => $actor?->id,
+                'event_type' => 'demo_reopened',
+                'title' => 'Month 3 Follow-Up Reopened for Demo',
+                'description' => 'Month 3 visit (VIS-003) was reopened so you can experience the complete field officer checklist.',
+                'occurred_at' => self::demoNow()->setTime(10, 0),
+            ]);
+        });
+    }
+
+    public function recalculateBusinessFromVisits(Business $business): void
+    {
+        $completedVisits = $business->followUpVisits()
+            ->where('visit_status', FollowUpVisit::STATUS_COMPLETED)
+            ->orderBy('follow_up_number')
+            ->get();
+
+        $latestCompleted = $completedVisits->last();
+        $nextScheduled = $business->followUpVisits()
+            ->whereIn('visit_status', [FollowUpVisit::STATUS_SCHEDULED, FollowUpVisit::STATUS_OVERDUE])
+            ->orderBy('scheduled_date')
+            ->first();
+
+        if ($latestCompleted) {
+            $business->update([
+                'operational_status' => $latestCompleted->overall_business_status ?? $business->operational_status,
+                'latest_monthly_revenue' => (int) ($latestCompleted->monthly_revenue ?? 0),
+                'latest_monthly_expenses' => (int) ($latestCompleted->monthly_expenses ?? 0),
+                'latest_monthly_profit' => (int) ($latestCompleted->monthly_net_profit ?? 0),
+                'latest_customer_count' => (int) ($latestCompleted->customers_count ?? 0),
+                'next_agreed_action' => $latestCompleted->next_agreed_action,
+                'next_action_responsible' => $latestCompleted->responsible_person,
+                'next_visit_date' => $nextScheduled?->scheduled_date ?? $latestCompleted->next_follow_up_date,
+            ]);
+        } else {
+            $business->update([
+                'operational_status' => 'Needs Support',
+                'latest_monthly_revenue' => 0,
+                'latest_monthly_expenses' => 0,
+                'latest_monthly_profit' => 0,
+                'latest_customer_count' => 0,
+                'next_agreed_action' => null,
+                'next_action_responsible' => null,
+                'next_visit_date' => $nextScheduled?->scheduled_date,
+            ]);
+        }
+    }
+
+    private function cloneBaselineInto(DemoWorkspace $baseline, DemoWorkspace $target): void
+    {
+        $programmeMap = [];
+        foreach ($baseline->programmes()->get() as $programme) {
+            $copy = Programme::create([
+                'demo_workspace_id' => $target->id,
+                'code' => $programme->code,
+                'name' => $programme->name,
+                'description' => $programme->description,
+                'status' => $programme->status,
+            ]);
+            $programmeMap[$programme->id] = $copy->id;
+        }
+
+        $beneficiaryMap = [];
+        foreach ($baseline->beneficiaries()->get() as $beneficiary) {
+            $copy = Beneficiary::create([
+                'demo_workspace_id' => $target->id,
+                'programme_id' => $programmeMap[$beneficiary->programme_id],
+                'assigned_officer_id' => $beneficiary->assigned_officer_id,
+                'beneficiary_code' => $beneficiary->beneficiary_code,
+                'name' => $beneficiary->name,
+                'gender' => $beneficiary->gender,
+                'city' => $beneficiary->city,
+                'district' => $beneficiary->district,
+                'province' => $beneficiary->province,
+                'existing_skills' => $beneficiary->existing_skills,
+                'registration_date' => $beneficiary->registration_date,
+                'status' => $beneficiary->status,
+            ]);
+            $beneficiaryMap[$beneficiary->id] = $copy->id;
+        }
+
+        $businessMap = [];
+        foreach ($baseline->businesses()->get() as $business) {
+            $copy = Business::create([
+                'demo_workspace_id' => $target->id,
+                'beneficiary_id' => $beneficiaryMap[$business->beneficiary_id],
+                'assigned_officer_id' => $business->assigned_officer_id,
+                'business_code' => $business->business_code,
+                'name' => $business->name,
+                'category' => $business->category,
+                'location' => $business->location,
+                'starting_date' => $business->starting_date,
+                'initial_assistance_value' => $business->initial_assistance_value,
+                'operational_status' => $business->operational_status,
+                'latest_monthly_revenue' => $business->latest_monthly_revenue,
+                'latest_monthly_expenses' => $business->latest_monthly_expenses,
+                'latest_monthly_profit' => $business->latest_monthly_profit,
+                'latest_customer_count' => $business->latest_customer_count,
+                'next_agreed_action' => $business->next_agreed_action,
+                'next_action_responsible' => $business->next_action_responsible,
+                'next_visit_date' => $business->next_visit_date,
+            ]);
+            $businessMap[$business->id] = $copy->id;
+        }
+
+        foreach ($baseline->assistanceRecords()->get() as $record) {
+            AssistanceRecord::create([
+                'demo_workspace_id' => $target->id,
+                'business_id' => $businessMap[$record->business_id],
+                'programme_id' => $programmeMap[$record->programme_id],
+                'assistance_type' => $record->assistance_type,
+                'assistance_date' => $record->assistance_date,
+                'financial_value' => $record->financial_value,
+                'equipment_provided' => $record->equipment_provided,
+                'training_provided' => $record->training_provided,
+                'purpose' => $record->purpose,
+            ]);
+        }
+
+        $visitMap = [];
+        foreach ($baseline->followUpVisits()->orderBy('follow_up_number')->get() as $visit) {
+            $copy = FollowUpVisit::create([
+                'demo_workspace_id' => $target->id,
+                'business_id' => $businessMap[$visit->business_id],
+                'beneficiary_id' => $beneficiaryMap[$visit->beneficiary_id],
+                'assigned_officer_id' => $visit->assigned_officer_id,
+                'visit_code' => $visit->visit_code,
+                'follow_up_number' => $visit->follow_up_number,
+                'scheduled_date' => $visit->scheduled_date,
+                'visit_date' => $visit->visit_date,
+                'visit_status' => $visit->visit_status,
+                'visit_type' => $visit->visit_type,
+                'purpose' => $visit->purpose,
+                'previous_agreed_action' => $visit->previous_agreed_action,
+                'previous_action_completed' => $visit->previous_action_completed,
+                'previous_action_remarks' => $visit->previous_action_remarks,
+                'is_operational' => $visit->is_operational,
+                'equipment_functional' => $visit->equipment_functional,
+                'equipment_used_regularly' => $visit->equipment_used_regularly,
+                'beneficiary_active' => $visit->beneficiary_active,
+                'raw_materials_available' => $visit->raw_materials_available,
+                'has_operational_difficulties' => $visit->has_operational_difficulties,
+                'operational_difficulties_description' => $visit->operational_difficulties_description,
+                'customers_count' => $visit->customers_count,
+                'monthly_revenue' => $visit->monthly_revenue,
+                'monthly_expenses' => $visit->monthly_expenses,
+                'monthly_net_profit' => $visit->monthly_net_profit,
+                'performance_comparison' => $visit->performance_comparison,
+                'financial_remarks' => $visit->financial_remarks,
+                'has_challenges' => $visit->has_challenges,
+                'challenge_description' => $visit->challenge_description,
+                'requires_support' => $visit->requires_support,
+                'support_type' => $visit->support_type,
+                'support_description' => $visit->support_description,
+                'support_priority' => $visit->support_priority,
+                'overall_business_status' => $visit->overall_business_status,
+                'officer_observations' => $visit->officer_observations,
+                'beneficiary_feedback' => $visit->beneficiary_feedback,
+                'recommended_action' => $visit->recommended_action,
+                'next_agreed_action' => $visit->next_agreed_action,
+                'responsible_person' => $visit->responsible_person,
+                'next_follow_up_date' => $visit->next_follow_up_date,
+                'is_draft' => $visit->is_draft,
+                'draft_payload' => $visit->draft_payload,
+                'submitted_at' => $visit->submitted_at,
+            ]);
+            $visitMap[$visit->id] = $copy->id;
+        }
+
+        $supportMap = [];
+        foreach ($baseline->supportRequests()->get() as $req) {
+            $copy = SupportRequest::create([
+                'demo_workspace_id' => $target->id,
+                'follow_up_visit_id' => $visitMap[$req->follow_up_visit_id],
+                'business_id' => $businessMap[$req->business_id],
+                'beneficiary_id' => $beneficiaryMap[$req->beneficiary_id],
+                'requested_by_id' => $req->requested_by_id,
+                'request_code' => $req->request_code,
+                'request_type' => $req->request_type,
+                'problem_description' => $req->problem_description,
+                'requested_assistance' => $req->requested_assistance,
+                'priority' => $req->priority,
+                'status' => $req->status,
+                'request_date' => $req->request_date,
+                'management_remarks' => $req->management_remarks,
+                'resolution_notes' => $req->resolution_notes,
+                'resolution_date' => $req->resolution_date,
+                'resolved_by_id' => $req->resolved_by_id,
+            ]);
+            $supportMap[$req->id] = $copy->id;
+        }
+
+        foreach ($baseline->activityLogs()->orderBy('occurred_at')->get() as $log) {
+            ActivityLog::create([
+                'demo_workspace_id' => $target->id,
+                'business_id' => $log->business_id ? ($businessMap[$log->business_id] ?? null) : null,
+                'beneficiary_id' => $log->beneficiary_id ? ($beneficiaryMap[$log->beneficiary_id] ?? null) : null,
+                'follow_up_visit_id' => $log->follow_up_visit_id ? ($visitMap[$log->follow_up_visit_id] ?? null) : null,
+                'support_request_id' => $log->support_request_id ? ($supportMap[$log->support_request_id] ?? null) : null,
+                'actor_id' => $log->actor_id,
+                'event_type' => $log->event_type,
+                'title' => $log->title,
+                'description' => $log->description,
+                'occurred_at' => $log->occurred_at,
+            ]);
+        }
+    }
+}
+
