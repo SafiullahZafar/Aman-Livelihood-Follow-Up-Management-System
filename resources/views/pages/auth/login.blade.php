@@ -17,12 +17,8 @@
                 </div>
             </div>
 
-            <div class="relative z-10 my-auto hidden max-w-xl py-12 lg:block lg:py-16">
-                <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-medium text-emerald-100">
-                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
-                    Demonstration environment
-                </span>
-                <h1 id="brand-heading" class="mt-6 max-w-lg text-3xl font-semibold leading-tight tracking-tight sm:text-4xl xl:text-[2.75rem]">
+            <div class="relative z-10 my-auto hidden max-w-xl py-12 lg:block lg:-translate-y-5 lg:py-16">
+                <h1 id="brand-heading" class="max-w-lg text-3xl font-semibold leading-tight tracking-tight sm:text-4xl xl:text-[2.75rem]">
                     Better follow-up. Stronger livelihoods.
                 </h1>
                 <p class="mt-4 max-w-lg text-sm leading-6 text-slate-300 sm:text-base">
@@ -30,15 +26,15 @@
                 </p>
 
                 <div class="mt-8 space-y-3">
-                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                    <div class="flex items-center gap-3">
                         <i data-lucide="clipboard-check" class="h-5 w-5 shrink-0 text-emerald-300"></i>
                         <span class="text-sm font-medium text-slate-100">Field follow-ups</span>
                     </div>
-                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                    <div class="flex items-center gap-3">
                         <i data-lucide="trending-up" class="h-5 w-5 shrink-0 text-emerald-300"></i>
                         <span class="text-sm font-medium text-slate-100">Business progress</span>
                     </div>
-                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3">
+                    <div class="flex items-center gap-3">
                         <i data-lucide="life-buoy" class="h-5 w-5 shrink-0 text-emerald-300"></i>
                         <span class="text-sm font-medium text-slate-100">Timely support</span>
                     </div>
