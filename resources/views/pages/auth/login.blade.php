@@ -1,114 +1,97 @@
-<x-layouts.guest title="Demo Sign In">
-    <div class="min-h-screen flex flex-col lg:flex-row">
-        {{-- Left Section: Brand & Overview --}}
-        <div class="lg:w-1/2 bg-[#152B3C] text-white p-8 sm:p-12 lg:p-16 flex flex-col justify-between relative overflow-hidden">
-            {{-- Subtle Abstract Geometric Pattern --}}
-            <div class="absolute inset-0 opacity-10 pointer-events-none">
-                <svg class="w-full h-full" viewBox="0 0 600 600" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <circle cx="520" cy="80" r="180" stroke="#087F5B" stroke-width="40" />
-                    <circle cx="100" cy="520" r="140" stroke="#087F5B" stroke-width="30" />
-                </svg>
-            </div>
+<x-layouts.guest title="Sign In">
+    <main class="min-h-screen lg:grid lg:grid-cols-2">
+        <section
+            aria-labelledby="brand-heading"
+            class="relative isolate flex min-h-[480px] flex-col overflow-hidden bg-gradient-to-br from-[#102C26] via-[#152B3C] to-[#10243A] px-6 py-7 text-white sm:px-10 sm:py-9 lg:min-h-screen lg:px-14 lg:py-12 xl:px-20"
+        >
+            <div class="pointer-events-none absolute -right-28 -top-28 -z-10 h-96 w-96 rounded-full border-[48px] border-white/[0.04]"></div>
+            <div class="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full border-[56px] border-emerald-400/[0.06]"></div>
 
-            <div class="relative z-10">
-                <div class="flex items-center gap-3">
-                    <div class="w-11 h-11 rounded-[12px] bg-[#087F5B] flex items-center justify-center shadow-sm">
-                        <i data-lucide="sprout" class="w-6 h-6 text-white"></i>
-                    </div>
-                    <div>
-                        <div class="text-base font-semibold tracking-tight">Aman Welfare Organization</div>
-                        <div class="text-xs text-slate-300">Pakistan &mdash; Livelihood Programmes</div>
-                    </div>
+            <div class="relative z-10 flex items-center gap-3">
+                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#087F5B] shadow-lg shadow-black/15">
+                    <i data-lucide="sprout" class="h-6 w-6 text-white"></i>
                 </div>
-
-                <div class="mt-12 max-w-lg">
-                    <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-[#087F5B]/20 text-emerald-200 border border-[#087F5B]/40">
-                        Demo Environment &mdash; Fictional Data
-                    </span>
-                    <h1 class="mt-5 text-2xl sm:text-3xl font-bold tracking-tight leading-snug">
-                        Aman Livelihood Follow-Up Management System
-                    </h1>
-                    <p class="mt-4 text-sm text-slate-300 leading-relaxed">
-                        A focused monitoring platform helping field officers track small businesses established through welfare and women's livelihood programmes, record monthly progress, and coordinate timely support.
-                    </p>
-                </div>
-
-                <div class="mt-10 space-y-5 max-w-lg">
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-9 h-9 rounded-[10px] bg-white/10 flex items-center justify-center shrink-0">
-                            <i data-lucide="clipboard-check" class="w-4 h-4 text-emerald-300"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Structured Field Follow-Ups</div>
-                            <div class="text-xs text-slate-300 mt-0.5">Mobile-first 6-step visit checklist capturing operations, PKR financials, and challenges.</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-9 h-9 rounded-[10px] bg-white/10 flex items-center justify-center shrink-0">
-                            <i data-lucide="trending-up" class="w-4 h-4 text-emerald-300"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Three-Month Business Journey</div>
-                            <div class="text-xs text-slate-300 mt-0.5">Track revenue, expenses, net profit, and customer growth from launch to stability.</div>
-                        </div>
-                    </div>
-
-                    <div class="flex items-start gap-3.5">
-                        <div class="w-9 h-9 rounded-[10px] bg-white/10 flex items-center justify-center shrink-0">
-                            <i data-lucide="life-buoy" class="w-4 h-4 text-emerald-300"></i>
-                        </div>
-                        <div>
-                            <div class="text-sm font-semibold text-white">Actionable Support Tracking</div>
-                            <div class="text-xs text-slate-300 mt-0.5">Automatically route training and supply needs from field visits to programme management.</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <div class="relative z-10 mt-12 pt-6 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
-                <span>Demonstration Date: 22 December 2026</span>
-                <span>Developed by <span class="text-white font-medium">Pixora Softtech</span></span>
-            </div>
-        </div>
-
-        {{-- Right Section: Sign In & Demo Access --}}
-        <div class="lg:w-1/2 bg-[#F5F7F9] flex items-center justify-center p-6 sm:p-12">
-            <div class="w-full max-w-md bg-white rounded-[14px] border border-[#E4E7EC] shadow-xs p-6 sm:p-8">
                 <div>
-                    <h2 class="text-xl font-bold text-[#182230]">Welcome Back</h2>
-                    <p class="mt-1 text-sm text-[#667085]">Sign in to review the Aman Welfare livelihood demonstration.</p>
+                    <div class="text-sm font-semibold tracking-tight sm:text-base">Aman Welfare Organization</div>
+                    <div class="text-xs text-slate-300">Pakistan · Livelihood Programmes</div>
+                </div>
+            </div>
+
+            <div class="relative z-10 my-auto max-w-xl py-14 lg:py-20">
+                <span class="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1.5 text-xs font-medium text-emerald-100">
+                    <span class="h-1.5 w-1.5 rounded-full bg-emerald-300"></span>
+                    Demonstration environment
+                </span>
+                <h1 id="brand-heading" class="mt-6 max-w-lg text-3xl font-semibold leading-tight tracking-tight sm:text-4xl xl:text-[2.75rem]">
+                    Better follow-up. Stronger livelihoods.
+                </h1>
+                <p class="mt-4 max-w-lg text-sm leading-6 text-slate-300 sm:text-base">
+                    One clear view for field visits, business progress, and the support that helps each livelihood grow.
+                </p>
+
+                <div class="mt-9 grid gap-4 sm:grid-cols-3 lg:grid-cols-1 xl:grid-cols-3">
+                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                        <i data-lucide="clipboard-check" class="h-5 w-5 shrink-0 text-emerald-300"></i>
+                        <span class="text-xs font-medium text-slate-100 sm:text-sm">Field follow-ups</span>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                        <i data-lucide="trending-up" class="h-5 w-5 shrink-0 text-emerald-300"></i>
+                        <span class="text-xs font-medium text-slate-100 sm:text-sm">Business progress</span>
+                    </div>
+                    <div class="flex items-center gap-3 rounded-xl border border-white/10 bg-white/[0.04] px-3.5 py-3">
+                        <i data-lucide="life-buoy" class="h-5 w-5 shrink-0 text-emerald-300"></i>
+                        <span class="text-xs font-medium text-slate-100 sm:text-sm">Timely support</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="relative z-10 flex flex-col gap-2 border-t border-white/10 pt-5 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between">
+                <span>Demonstration Date: 21 December 2026</span>
+                <span>Developed by <span class="font-medium text-white">Pixora Softtech</span></span>
+            </div>
+        </section>
+
+        <section class="flex min-h-screen items-center bg-white px-6 py-12 sm:px-10 lg:px-14 xl:px-20">
+            <div class="mx-auto w-full max-w-[440px] lg:mx-0">
+                <div class="mb-8">
+                    <div class="mb-5 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-50 text-[#087F5B]">
+                        <i data-lucide="lock-keyhole" class="h-5 w-5"></i>
+                    </div>
+                    <p class="text-xs font-semibold uppercase tracking-[0.16em] text-[#087F5B]">Aman Livelihood</p>
+                    <h2 class="mt-2 text-3xl font-semibold tracking-tight text-[#182230]">Welcome back</h2>
+                    <p class="mt-2 text-sm leading-6 text-[#667085]">Sign in to continue to your workspace.</p>
                 </div>
 
                 @if($gatePasswordConfigured && !$gateUnlocked)
-                    <form method="POST" action="{{ route('demo.gate') }}" class="mt-6 space-y-4">
+                    <form method="POST" action="{{ route('demo.gate') }}" class="space-y-5">
                         @csrf
-                        <div class="p-4 rounded-[10px] bg-amber-50 border border-amber-200 text-xs text-amber-900">
-                            This public demonstration is protected. Enter the private access password to unlock sign-in.
+                        <div class="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-5 text-amber-900">
+                            This demonstration is protected. Enter the access password to continue.
                         </div>
                         <div>
-                            <label for="access_password" class="block text-xs font-medium text-[#182230] mb-1.5">Demonstration Access Password</label>
+                            <label for="access_password" class="mb-2 block text-sm font-medium text-[#182230]">Access password</label>
                             <input
                                 id="access_password"
                                 name="access_password"
                                 type="password"
                                 required
-                                class="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E4E7EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#087F5B]/20 focus:border-[#087F5B] min-h-[44px]"
+                                autocomplete="current-password"
+                                class="min-h-12 w-full rounded-xl border border-[#D0D5DD] bg-white px-4 py-3 text-sm text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#087F5B] focus:ring-4 focus:ring-[#087F5B]/10"
                                 placeholder="Enter access password"
                             >
                         </div>
                         <button
                             type="submit"
-                            class="w-full py-2.5 px-4 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-sm font-semibold transition-colors min-h-[44px]"
+                            class="min-h-12 w-full rounded-xl bg-[#087F5B] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#065F46] focus:outline-none focus:ring-4 focus:ring-[#087F5B]/20"
                         >
-                            Unlock Demonstration
+                            Unlock demonstration
                         </button>
                     </form>
                 @else
-                    <form method="POST" action="{{ route('login.submit') }}" class="mt-6 space-y-4" x-data="{ showPassword: false }">
+                    <form method="POST" action="{{ route('login.submit') }}" class="space-y-5" x-data="{ showPassword: false }">
                         @csrf
                         <div>
-                            <label for="email" class="block text-xs font-medium text-[#182230] mb-1.5">Email Address</label>
+                            <label for="email" class="mb-2 block text-sm font-medium text-[#182230]">Email address</label>
                             <input
                                 id="email"
                                 name="email"
@@ -116,13 +99,13 @@
                                 value="{{ old('email') }}"
                                 required
                                 autocomplete="email"
-                                class="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E4E7EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#087F5B]/20 focus:border-[#087F5B] min-h-[44px]"
+                                class="min-h-12 w-full rounded-xl border border-[#D0D5DD] bg-white px-4 py-3 text-sm text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#087F5B] focus:ring-4 focus:ring-[#087F5B]/10"
                                 placeholder="name@amanwelfare.org.pk"
                             >
                         </div>
 
                         <div>
-                            <label for="password" class="block text-xs font-medium text-[#182230] mb-1.5">Password</label>
+                            <label for="password" class="mb-2 block text-sm font-medium text-[#182230]">Password</label>
                             <div class="relative">
                                 <input
                                     id="password"
@@ -130,88 +113,81 @@
                                     :type="showPassword ? 'text' : 'password'"
                                     required
                                     autocomplete="current-password"
-                                    class="w-full px-3.5 py-2.5 pr-11 rounded-[10px] border border-[#E4E7EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#087F5B]/20 focus:border-[#087F5B] min-h-[44px]"
+                                    class="min-h-12 w-full rounded-xl border border-[#D0D5DD] bg-white py-3 pl-4 pr-12 text-sm text-[#182230] outline-none transition placeholder:text-[#98A2B3] focus:border-[#087F5B] focus:ring-4 focus:ring-[#087F5B]/10"
                                     placeholder="Enter your password"
                                 >
                                 <button
                                     type="button"
                                     @click="showPassword = !showPassword"
-                                    class="absolute inset-y-0 right-0 px-3 flex items-center text-[#667085] hover:text-[#182230]"
+                                    class="absolute inset-y-0 right-0 flex items-center px-4 text-[#667085] transition hover:text-[#182230] focus:outline-none focus:text-[#087F5B]"
                                     aria-label="Toggle password visibility"
                                 >
-                                    <i x-show="!showPassword" data-lucide="eye" class="w-4 h-4"></i>
-                                    <i x-show="showPassword" x-cloak data-lucide="eye-off" class="w-4 h-4"></i>
+                                    <i x-show="!showPassword" data-lucide="eye" class="h-4 w-4"></i>
+                                    <i x-show="showPassword" x-cloak data-lucide="eye-off" class="h-4 w-4"></i>
                                 </button>
                             </div>
                         </div>
 
-                        <div class="flex items-center justify-between">
-                            <label class="inline-flex items-center gap-2 text-xs text-[#667085] cursor-pointer">
-                                <input type="checkbox" name="remember" class="rounded border-[#E4E7EC] text-[#087F5B] focus:ring-[#087F5B]">
-                                <span>Remember me</span>
-                            </label>
-                        </div>
+                        <label class="inline-flex cursor-pointer items-center gap-2.5 text-sm text-[#667085]">
+                            <input type="checkbox" name="remember" class="h-4 w-4 rounded border-[#D0D5DD] text-[#087F5B] focus:ring-[#087F5B]">
+                            <span>Remember me</span>
+                        </label>
 
                         <button
                             type="submit"
-                            class="w-full py-2.5 px-4 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-sm font-semibold transition-colors min-h-[44px]"
+                            class="min-h-12 w-full rounded-xl bg-[#087F5B] px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-[#065F46] focus:outline-none focus:ring-4 focus:ring-[#087F5B]/20"
                         >
-                            Sign In
+                            Sign in
                         </button>
                     </form>
 
-                    {{-- Demonstration Access Section --}}
-                    <div class="mt-7 pt-6 border-t border-[#E4E7EC]">
-                        <div class="text-xs font-semibold uppercase tracking-wider text-[#667085] mb-3">
-                            Demonstration Access (One-Click)
-                        </div>
-                        <div class="space-y-2.5">
-                            <form method="POST" action="{{ route('demo.quick-login', 'programme_manager') }}">
-                                @csrf
-                                <button
-                                    type="submit"
-                                    class="w-full p-3 rounded-[10px] border border-[#E4E7EC] hover:border-[#087F5B] hover:bg-[#087F5B]/5 transition-colors flex items-center justify-between text-left min-h-[44px]"
-                                >
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full bg-[#152B3C] text-white text-xs font-semibold flex items-center justify-center">
-                                            {{ $managerAccount['avatar_initials'] }}
-                                        </div>
-                                        <div>
-                                            <div class="text-sm font-semibold text-[#182230]">Explore as Programme Manager</div>
-                                            <div class="text-xs text-[#667085]">{{ $managerAccount['name'] }} &bull; Management &amp; Reports</div>
-                                        </div>
-                                    </div>
-                                    <i data-lucide="arrow-right" class="w-4 h-4 text-[#087F5B]"></i>
-                                </button>
-                            </form>
-
-                            <form method="POST" action="{{ route('demo.quick-login', 'field_officer') }}">
-                                @csrf
-                                <button
-                                    type="submit"
-                                    class="w-full p-3 rounded-[10px] border border-[#E4E7EC] hover:border-[#087F5B] hover:bg-[#087F5B]/5 transition-colors flex items-center justify-between text-left min-h-[44px]"
-                                >
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full bg-[#087F5B] text-white text-xs font-semibold flex items-center justify-center">
-                                            {{ $officerAccount['avatar_initials'] }}
-                                        </div>
-                                        <div>
-                                            <div class="text-sm font-semibold text-[#182230]">Explore as Field Officer</div>
-                                            <div class="text-xs text-[#667085]">{{ $officerAccount['name'] }} &bull; Conduct Visits &amp; Checklist</div>
-                                        </div>
-                                    </div>
-                                    <i data-lucide="arrow-right" class="w-4 h-4 text-[#087F5B]"></i>
-                                </button>
-                            </form>
-                        </div>
-
-                        <p class="mt-4 text-[11px] text-[#667085] text-center">
-                            Each visitor session gets an isolated demonstration workspace.
-                        </p>
+                    <div class="my-7 flex items-center gap-4" aria-hidden="true">
+                        <div class="h-px flex-1 bg-[#EAECF0]"></div>
+                        <span class="text-xs font-medium text-[#98A2B3]">OR EXPLORE THE DEMO</span>
+                        <div class="h-px flex-1 bg-[#EAECF0]"></div>
                     </div>
+
+                    <div class="space-y-3">
+                        <form method="POST" action="{{ route('demo.quick-login', 'programme_manager') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="group flex min-h-[68px] w-full items-center justify-between gap-3 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-left transition hover:border-[#087F5B]/50 hover:bg-[#F8FCFA] focus:outline-none focus:ring-4 focus:ring-[#087F5B]/10"
+                            >
+                                <span class="flex items-center gap-3">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#152B3C] text-xs font-semibold text-white">{{ $managerAccount['avatar_initials'] }}</span>
+                                    <span>
+                                        <span class="block text-sm font-semibold text-[#182230]">Programme Manager</span>
+                                        <span class="mt-0.5 block text-xs text-[#667085]">{{ $managerAccount['name'] }} · Reports &amp; oversight</span>
+                                    </span>
+                                </span>
+                                <i data-lucide="arrow-right" class="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:translate-x-0.5 group-hover:text-[#087F5B]"></i>
+                            </button>
+                        </form>
+
+                        <form method="POST" action="{{ route('demo.quick-login', 'field_officer') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="group flex min-h-[68px] w-full items-center justify-between gap-3 rounded-xl border border-[#E4E7EC] bg-white px-4 py-3 text-left transition hover:border-[#087F5B]/50 hover:bg-[#F8FCFA] focus:outline-none focus:ring-4 focus:ring-[#087F5B]/10"
+                            >
+                                <span class="flex items-center gap-3">
+                                    <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#087F5B] text-xs font-semibold text-white">{{ $officerAccount['avatar_initials'] }}</span>
+                                    <span>
+                                        <span class="block text-sm font-semibold text-[#182230]">Field Officer</span>
+                                        <span class="mt-0.5 block text-xs text-[#667085]">{{ $officerAccount['name'] }} · Visits &amp; follow-ups</span>
+                                    </span>
+                                </span>
+                                <i data-lucide="arrow-right" class="h-4 w-4 shrink-0 text-[#98A2B3] transition group-hover:translate-x-0.5 group-hover:text-[#087F5B]"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <p class="mt-5 text-center text-xs leading-5 text-[#667085]">
+                        Each demo role opens an isolated workspace with fictional data.
+                    </p>
                 @endif
             </div>
-        </div>
-    </div>
+        </section>
+    </main>
 </x-layouts.guest>
-

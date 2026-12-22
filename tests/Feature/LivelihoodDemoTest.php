@@ -23,7 +23,14 @@ class LivelihoodDemoTest extends TestCase
 
     public function test_demo_login_and_role_permissions_work_correctly(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Aman Welfare Organization');
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('Aman Welfare Organization')
+            ->assertSee('Demonstration Date: 21 December 2026')
+            ->assertDontSee('Demonstration Date: 22 December 2026')
+            ->assertSee('Welcome back')
+            ->assertSee('Programme Manager')
+            ->assertSee('Field Officer');
 
         // Quick login as Field Officer
         $this->post('/demo-login/field_officer')->assertRedirect('/dashboard');
