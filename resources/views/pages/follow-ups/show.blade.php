@@ -17,17 +17,17 @@
 
             <div class="flex flex-wrap items-center gap-2.5 no-print">
                 <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
-                    <i data-lucide="printer" class="w-4 h-4 text-[#087F5B]"></i> Print Visit Report
+                    <i data-lucide="printer" class="w-4 h-4 text-[#1A2332]"></i> Print Visit Report
                 </button>
                 <a href="{{ route('businesses.show', $visit->business) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">View Business</a>
                 <a href="{{ route('beneficiaries.show', $visit->beneficiary) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">View Beneficiary</a>
                 @if($visit->supportRequests->isNotEmpty())
-                    <a href="{{ route('support-requests.index', ['highlight' => $visit->supportRequests->first()->id]) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[#F59E0B]/10 text-[#B45309] border border-[#F59E0B]/30 text-xs font-semibold min-h-[44px]">
+                    <a href="{{ route('support-requests.index', ['highlight' => $visit->supportRequests->first()->id]) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] bg-[#AEB2BC]/10 text-[#1A2332] border border-[#AEB2BC]/30 text-xs font-semibold min-h-[44px]">
                         View Assistance Request
                     </a>
                 @endif
                 @can('conduct', $visit)
-                    <a href="{{ route('follow-ups.conduct', $visit) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">Conduct Visit</a>
+                    <a href="{{ route('follow-ups.conduct', $visit) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">Conduct Visit</a>
                 @endcan
             </div>
         </div>
@@ -88,7 +88,7 @@
                 </div>
                 <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-5">
                     <div class="text-xs text-[#667085]">Monthly Net Business Income</div>
-                    <div class="mt-1 text-2xl font-bold {{ $visit->monthly_net_profit >= 0 ? 'text-[#087F5B]' : 'text-[#DC2626]' }}">PKR {{ number_format($visit->monthly_net_profit) }}</div>
+                    <div class="mt-1 text-2xl font-bold {{ $visit->monthly_net_profit >= 0 ? 'text-[#1A2332]' : 'text-[#DC2626]' }}">PKR {{ number_format($visit->monthly_net_profit) }}</div>
                     @if($previousVisit)<div class="mt-1 text-xs text-[#667085]">Previous Month: PKR {{ number_format($previousVisit->monthly_net_profit) }}</div>@endif
                 </div>
             </div>
@@ -127,7 +127,7 @@
                         <div><div class="text-xs text-[#667085]">Next Agreed Action</div><p class="mt-1 font-semibold">{{ $visit->next_agreed_action }}</p></div>
                         <div class="grid grid-cols-2 gap-4 pt-2 border-t border-[#E4E7EC]">
                             <div><div class="text-xs text-[#667085]">Responsible Person</div><div class="mt-0.5 font-medium">{{ $visit->responsible_person }}</div></div>
-                            <div><div class="text-xs text-[#667085]">Next Visit Date</div><div class="mt-0.5 font-semibold text-[#087F5B]">{{ $visit->next_follow_up_date ? $visit->next_follow_up_date->format('d F Y') : 'N/A' }}</div></div>
+                            <div><div class="text-xs text-[#667085]">Next Visit Date</div><div class="mt-0.5 font-semibold text-[#1A2332]">{{ $visit->next_follow_up_date ? $visit->next_follow_up_date->format('d F Y') : 'N/A' }}</div></div>
                         </div>
                     </div>
                 </div>

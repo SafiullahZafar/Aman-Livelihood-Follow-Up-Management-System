@@ -3,7 +3,7 @@
     'title',
     'message',
     'confirmText' => 'Confirm',
-    'confirmClass' => 'bg-[#087F5B] hover:bg-[#065F46] text-white',
+    'confirmClass' => 'bg-[#1A2332] hover:bg-[#0D1420] text-white',
     'action',
     'method' => 'POST',
 ])
@@ -11,7 +11,7 @@
 <div
     x-show="{{ $show }}"
     x-cloak
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50 backdrop-blur-xs no-print"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50 backdrop-blur-xs no-print"
     @keydown.escape.window="{{ $show }} = false"
 >
     <div
@@ -19,7 +19,7 @@
         class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-md w-full p-6"
     >
         <div class="flex items-start gap-3">
-            <div class="w-10 h-10 rounded-full bg-amber-100 text-[#B45309] flex items-center justify-center shrink-0">
+            <div class="w-10 h-10 rounded-full bg-amber-100 text-[#1A2332] flex items-center justify-center shrink-0">
                 <i data-lucide="alert-triangle" class="w-5 h-5"></i>
             </div>
             <div>

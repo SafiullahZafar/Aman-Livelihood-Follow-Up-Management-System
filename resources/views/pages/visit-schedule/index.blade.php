@@ -32,14 +32,14 @@
                 <p class="mt-1 text-sm text-[#667085]">Fixed demonstration date: {{ $demoDate->format('d F Y') }} (Asia/Karachi)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" @click="scheduleModal = true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                <button type="button" @click="scheduleModal = true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                     <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Visit
                 </button>
                 <div class="inline-flex rounded-[10px] border border-[#E4E7EC] bg-white p-1">
-                    <a href="{{ route('visit-schedule.index', ['view' => 'list', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[8px] text-xs font-semibold min-h-[40px] inline-flex items-center gap-1.5 {{ $viewMode === 'list' ? 'bg-[#087F5B] text-white' : 'text-[#667085] hover:text-[#182230]' }}">
+                    <a href="{{ route('visit-schedule.index', ['view' => 'list', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[8px] text-xs font-semibold min-h-[40px] inline-flex items-center gap-1.5 {{ $viewMode === 'list' ? 'bg-[#1A2332] text-white' : 'text-[#667085] hover:text-[#182230]' }}">
                         <i data-lucide="list" class="w-4 h-4"></i> List View
                     </a>
-                    <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[8px] text-xs font-semibold min-h-[40px] inline-flex items-center gap-1.5 {{ $viewMode === 'calendar' ? 'bg-[#087F5B] text-white' : 'text-[#667085] hover:text-[#182230]' }}">
+                    <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[8px] text-xs font-semibold min-h-[40px] inline-flex items-center gap-1.5 {{ $viewMode === 'calendar' ? 'bg-[#1A2332] text-white' : 'text-[#667085] hover:text-[#182230]' }}">
                         <i data-lucide="calendar" class="w-4 h-4"></i> Calendar View
                     </a>
                 </div>
@@ -56,7 +56,7 @@
                 'overdue' => 'Overdue',
                 'completed' => 'Completed',
             ] as $key => $label)
-                <a href="{{ route('visit-schedule.index', ['view' => $viewMode, 'tab' => $key, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[10px] text-xs font-semibold border transition-colors min-h-[44px] inline-flex items-center {{ $tab === $key ? 'bg-[#087F5B] text-white border-[#087F5B]' : 'bg-white text-[#667085] border-[#E4E7EC] hover:text-[#182230]' }}">
+                <a href="{{ route('visit-schedule.index', ['view' => $viewMode, 'tab' => $key, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[10px] text-xs font-semibold border transition-colors min-h-[44px] inline-flex items-center {{ $tab === $key ? 'bg-[#1A2332] text-white border-[#1A2332]' : 'bg-white text-[#667085] border-[#E4E7EC] hover:text-[#182230]' }}">
                     {{ $label }}
                 </a>
             @endforeach
@@ -70,7 +70,7 @@
                         <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $calendarMonth->copy()->subMonth()->format('Y-m')]) }}" class="px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold hover:bg-[#F5F7F9] min-h-[40px] inline-flex items-center">
                             <i data-lucide="chevron-left" class="w-4 h-4"></i> Previous
                         </a>
-                        <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $demoDate->format('Y-m')]) }}" class="px-3 py-2 rounded-[10px] bg-[#087F5B]/10 text-[#065F46] text-xs font-semibold min-h-[40px] inline-flex items-center">Today (22 Dec)</a>
+                        <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $demoDate->format('Y-m')]) }}" class="px-3 py-2 rounded-[10px] bg-[#1A2332]/10 text-[#0D1420] text-xs font-semibold min-h-[40px] inline-flex items-center">Today (22 Dec)</a>
                         <a href="{{ route('visit-schedule.index', ['view' => 'calendar', 'tab' => $tab, 'month' => $calendarMonth->copy()->addMonth()->format('Y-m')]) }}" class="px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold hover:bg-[#F5F7F9] min-h-[40px] inline-flex items-center">
                             Next <i data-lucide="chevron-right" class="w-4 h-4"></i>
                         </a>
@@ -83,7 +83,7 @@
                     @foreach($calendarDays as $day)
                         <div class="min-h-[100px] p-2 {{ $day['inMonth'] ? 'bg-white' : 'bg-[#F5F7F9]/60 text-slate-400' }}">
                             <div class="flex items-center justify-between">
-                                <span class="text-xs font-semibold {{ $day['isDemoToday'] ? 'px-1.5 py-0.5 rounded-full bg-[#087F5B] text-white' : '' }}">{{ $day['date']->day }}</span>
+                                <span class="text-xs font-semibold {{ $day['isDemoToday'] ? 'px-1.5 py-0.5 rounded-full bg-[#1A2332] text-white' : '' }}">{{ $day['date']->day }}</span>
                             </div>
                             <div class="mt-1.5 space-y-1">
                                 @foreach($day['visits'] as $v)
@@ -91,7 +91,7 @@
                                         $pillClass = match ($v->visit_status) {
                                             'Completed' => 'bg-[#16A34A]/15 text-[#16A34A] border-[#16A34A]/30',
                                             'Overdue' => 'bg-[#DC2626]/15 text-[#DC2626] border-[#DC2626]/30',
-                                            default => 'bg-[#2563EB]/15 text-[#2563EB] border-[#2563EB]/30',
+                                            default => 'bg-[#1A2332]/15 text-[#1A2332] border-[#1A2332]/30',
                                         };
                                     @endphp
                                     <a href="{{ route('follow-ups.show', $v) }}" class="block px-1.5 py-1 rounded-[6px] border text-[11px] font-semibold truncate {{ $pillClass }}">
@@ -133,7 +133,7 @@
                                     <td class="py-3.5 px-4 text-[#667085]">{{ $visit->purpose }}</td>
                                     <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
                                         @can('conduct', $visit)
-                                            <a href="{{ route('follow-ups.conduct', $visit) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] bg-[#087F5B] text-white text-xs font-semibold hover:bg-[#065F46]">
+                                            <a href="{{ route('follow-ups.conduct', $visit) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold hover:bg-[#0D1420]">
                                                 {{ $visit->is_draft ? 'Continue Draft' : 'Start Visit' }}
                                             </a>
                                         @endcan
@@ -154,7 +154,7 @@
         @endif
 
         {{-- Schedule Visit Modal --}}
-        <div x-show="scheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50">
+        <div x-show="scheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
             <div @click.outside="scheduleModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
                 <h3 class="text-base font-bold text-[#182230]">Schedule Field Follow-Up</h3>
                 <form method="POST" action="{{ route('visit-schedule.store') }}" class="mt-4 space-y-4">
@@ -197,14 +197,14 @@
                     </div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" @click="scheduleModal = false" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold min-h-[44px]">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#087F5B] text-white text-xs font-semibold min-h-[44px]">Schedule Visit</button>
+                        <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#1A2332] text-white text-xs font-semibold min-h-[44px]">Schedule Visit</button>
                     </div>
                 </form>
             </div>
         </div>
 
         {{-- Reschedule Modal --}}
-        <div x-show="rescheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50">
+        <div x-show="rescheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
             <div @click.outside="rescheduleModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-md w-full p-6">
                 <h3 class="text-base font-bold text-[#182230]">Reschedule Visit <span x-text="rescheduleCode"></span></h3>
                 <form method="POST" :action="rescheduleAction" class="mt-4 space-y-4">
@@ -213,14 +213,14 @@
                     <div><label class="block text-xs font-semibold mb-1.5">Visit Purpose</label><input type="text" name="purpose" x-model="reschedulePurpose" class="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]"></div>
                     <div class="flex justify-end gap-2 pt-2">
                         <button type="button" @click="rescheduleModal = false" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold min-h-[44px]">Cancel</button>
-                        <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#087F5B] text-white text-xs font-semibold min-h-[44px]">Save Schedule</button>
+                        <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#1A2332] text-white text-xs font-semibold min-h-[44px]">Save Schedule</button>
                     </div>
                 </form>
             </div>
         </div>
 
         {{-- Cancel Confirmation Modal --}}
-        <div x-show="cancelModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50">
+        <div x-show="cancelModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
             <div @click.outside="cancelModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-md w-full p-6">
                 <h3 class="text-base font-bold text-[#182230]">Cancel Scheduled Visit <span x-text="cancelCode"></span>?</h3>
                 <p class="mt-2 text-sm text-[#667085]">Are you sure you want to cancel this scheduled follow-up visit?</p>

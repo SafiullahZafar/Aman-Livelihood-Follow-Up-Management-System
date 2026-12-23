@@ -174,15 +174,15 @@
         {{-- Top Banner --}}
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-5 shadow-2xs flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-[#087F5B]">Month {{ $visit->follow_up_number }} Field Follow-Up &bull; {{ $visit->visit_code }}</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#1A2332]">Month {{ $visit->follow_up_number }} Field Follow-Up &bull; {{ $visit->visit_code }}</div>
                 <h2 class="text-lg sm:text-xl font-bold text-[#182230] mt-0.5">{{ $visit->business->name }} &mdash; {{ $visit->beneficiary->name }}</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" @click="fillSampleAnswers()" class="px-3.5 py-2 rounded-[10px] bg-[#152B3C] hover:bg-slate-800 text-white text-xs font-semibold min-h-[44px] inline-flex items-center gap-1.5">
+                <button type="button" @click="fillSampleAnswers()" class="px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-slate-800 text-white text-xs font-semibold min-h-[44px] inline-flex items-center gap-1.5">
                     <i data-lucide="sparkles" class="w-4 h-4"></i> Fill Sample Answers
                 </button>
                 <button type="button" @click="saveDraft()" :disabled="draftSaving" class="px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px] inline-flex items-center gap-1.5">
-                    <i data-lucide="save" class="w-4 h-4 text-[#087F5B]"></i> <span x-text="draftSaving ? 'Saving...' : 'Save Draft'"></span>
+                    <i data-lucide="save" class="w-4 h-4 text-[#1A2332]"></i> <span x-text="draftSaving ? 'Saving...' : 'Save Draft'"></span>
                 </button>
                 <span x-show="draftSavedMsg" x-cloak class="text-xs font-semibold text-[#16A34A]" x-text="draftSavedMsg"></span>
             </div>
@@ -203,7 +203,7 @@
                     <button
                         type="button"
                         @click="if ({{ $num }} <= step) step = {{ $num }}"
-                        :class="step === {{ $num }} ? 'bg-[#087F5B] text-white border-[#087F5B]' : (step > {{ $num }} ? 'bg-[#087F5B]/10 text-[#065F46] border-[#087F5B]/30' : 'bg-[#F5F7F9] text-[#667085] border-[#E4E7EC]')"
+                        :class="step === {{ $num }} ? 'bg-[#1A2332] text-white border-[#1A2332]' : (step > {{ $num }} ? 'bg-[#1A2332]/10 text-[#0D1420] border-[#1A2332]/30' : 'bg-[#F5F7F9] text-[#667085] border-[#E4E7EC]')"
                         class="px-2 py-2 rounded-[10px] border text-xs font-semibold text-center transition-colors min-h-[44px] flex flex-col items-center justify-center"
                     >
                         <span class="text-[10px] opacity-80">Step {{ $num }}</span>
@@ -247,7 +247,7 @@
                     <label class="block text-xs font-semibold mb-2">Previous Action Completed? *</label>
                     <div class="grid grid-cols-3 gap-2.5">
                         @foreach(['Yes', 'No', 'Partially'] as $opt)
-                            <label class="cursor-pointer"><input type="radio" name="previous_action_completed" value="{{ $opt }}" x-model="form.previous_action_completed" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="previous_action_completed" value="{{ $opt }}" x-model="form.previous_action_completed" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
                         @endforeach
                     </div>
                 </div>
@@ -272,7 +272,7 @@
                         <label class="block text-xs font-semibold mb-2">{{ $q['label'] }}</label>
                         <div class="grid grid-cols-{{ count($q['options']) }} gap-2.5">
                             @foreach($q['options'] as $opt)
-                                <label class="cursor-pointer"><input type="radio" name="{{ $q['name'] }}" value="{{ $opt }}" x-model="form.{{ $q['name'] }}" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-xs sm:text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
+                                <label class="cursor-pointer"><input type="radio" name="{{ $q['name'] }}" value="{{ $opt }}" x-model="form.{{ $q['name'] }}" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-xs sm:text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
                             @endforeach
                         </div>
                     </div>
@@ -311,7 +311,7 @@
                         <div class="text-xs font-semibold text-[#667085]">Calculated Net Business Income (Revenue &minus; Expenses)</div>
                         @if($previousVisit)<div class="text-[11px] text-[#667085] mt-0.5">Previous Month: PKR {{ number_format($previousVisit->monthly_net_profit) }}</div>@endif
                     </div>
-                    <div class="text-2xl font-bold" :class="netProfit >= 0 ? 'text-[#087F5B]' : 'text-[#DC2626]'" x-text="'PKR ' + netProfit.toLocaleString()"></div>
+                    <div class="text-2xl font-bold" :class="netProfit >= 0 ? 'text-[#1A2332]' : 'text-[#DC2626]'" x-text="'PKR ' + netProfit.toLocaleString()"></div>
                 </div>
                 <div>
                     <label class="block text-xs font-semibold mb-1.5">Financial Remarks</label>
@@ -326,7 +326,7 @@
                     <label class="block text-xs font-semibold mb-2">Is the business facing any challenges? *</label>
                     <div class="grid grid-cols-2 gap-2.5">
                         @foreach(['Yes', 'No'] as $opt)
-                            <label class="cursor-pointer"><input type="radio" name="has_challenges" value="{{ $opt }}" x-model="form.has_challenges" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="has_challenges" value="{{ $opt }}" x-model="form.has_challenges" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">{{ $opt }}</div></label>
                         @endforeach
                     </div>
                 </div>
@@ -337,8 +337,8 @@
                 <div>
                     <label class="block text-xs font-semibold mb-2">Submit an Assistance Request? *</label>
                     <div class="grid grid-cols-2 gap-2.5">
-                        <label class="cursor-pointer"><input type="radio" name="requires_support" value="1" x-model="form.requires_support" class="sr-only peer"><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">Yes (Create Assistance Request)</div></label>
-                        <label class="cursor-pointer"><input type="radio" name="requires_support" value="0" x-model="form.requires_support" class="sr-only peer"><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">No</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="requires_support" value="1" x-model="form.requires_support" class="sr-only peer"><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">Yes (Create Assistance Request)</div></label>
+                        <label class="cursor-pointer"><input type="radio" name="requires_support" value="0" x-model="form.requires_support" class="sr-only peer"><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">No</div></label>
                     </div>
                 </div>
                 <div x-show="form.requires_support === '1'" x-cloak class="space-y-4 p-4 rounded-[12px] bg-[#F5F7F9] border border-[#E4E7EC]">
@@ -457,7 +457,7 @@
                     <label class="block text-xs font-semibold mb-2">Overall Business Progress Status *</label>
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                         @foreach(['Needs Support', 'Improving', 'Stable', 'Temporarily Closed'] as $st)
-                            <label class="cursor-pointer"><input type="radio" name="overall_business_status" value="{{ $st }}" x-model="form.overall_business_status" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-xs sm:text-sm font-medium peer-checked:bg-[#087F5B] peer-checked:text-white peer-checked:border-[#087F5B] min-h-[44px] flex items-center justify-center">{{ $st }}</div></label>
+                            <label class="cursor-pointer"><input type="radio" name="overall_business_status" value="{{ $st }}" x-model="form.overall_business_status" class="sr-only peer" required><div class="py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-center text-xs sm:text-sm font-medium peer-checked:bg-[#1A2332] peer-checked:text-white peer-checked:border-[#1A2332] min-h-[44px] flex items-center justify-center">{{ $st }}</div></label>
                         @endforeach
                     </div>
                 </div>
@@ -501,22 +501,22 @@
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
                     <div class="p-4 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] space-y-1.5">
-                        <div class="flex justify-between"><strong class="text-[#087F5B] uppercase">Visit &amp; Operations</strong><button type="button" @click="step = 1" class="text-[#087F5B] underline">Edit</button></div>
+                        <div class="flex justify-between"><strong class="text-[#1A2332] uppercase">Visit &amp; Operations</strong><button type="button" @click="step = 1" class="text-[#1A2332] underline">Edit</button></div>
                         <div>Date / Type: <strong x-text="form.visit_date + ' • ' + form.visit_type"></strong></div>
                         <div>Operational: <strong x-text="form.is_operational"></strong> | Equipment: <strong x-text="form.equipment_functional"></strong></div>
                     </div>
                     <div class="p-4 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] space-y-1.5">
-                        <div class="flex justify-between"><strong class="text-[#087F5B] uppercase">Financials</strong><button type="button" @click="step = 3" class="text-[#087F5B] underline">Edit</button></div>
+                        <div class="flex justify-between"><strong class="text-[#1A2332] uppercase">Financials</strong><button type="button" @click="step = 3" class="text-[#1A2332] underline">Edit</button></div>
                         <div>Customers: <strong x-text="form.customers_count"></strong> | Revenue: <strong x-text="'PKR ' + Number(form.monthly_revenue || 0).toLocaleString()"></strong></div>
-                        <div>Expenses: <strong x-text="'PKR ' + Number(form.monthly_expenses || 0).toLocaleString()"></strong> | Net Business Income: <strong class="text-[#087F5B]" x-text="'PKR ' + netProfit.toLocaleString()"></strong></div>
+                        <div>Expenses: <strong x-text="'PKR ' + Number(form.monthly_expenses || 0).toLocaleString()"></strong> | Net Business Income: <strong class="text-[#1A2332]" x-text="'PKR ' + netProfit.toLocaleString()"></strong></div>
                     </div>
                     <div class="p-4 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] space-y-1.5">
-                        <div class="flex justify-between"><strong class="text-[#087F5B] uppercase">Livelihood &amp; Welfare Impact</strong><button type="button" @click="step = 5" class="text-[#087F5B] underline">Edit</button></div>
+                        <div class="flex justify-between"><strong class="text-[#1A2332] uppercase">Livelihood &amp; Welfare Impact</strong><button type="button" @click="step = 5" class="text-[#1A2332] underline">Edit</button></div>
                         <div>Independent Income: <strong x-text="form.welfare_independent_income"></strong> | Household Contribution: <strong x-text="form.welfare_household_contribution"></strong></div>
                         <div>Financial Situation: <strong x-text="form.welfare_financial_situation"></strong> | Independent Mgmt: <strong x-text="form.welfare_independent_management"></strong></div>
                     </div>
                     <div class="p-4 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] space-y-1.5">
-                        <div class="flex justify-between"><strong class="text-[#087F5B] uppercase">Assessment &amp; Next Visit</strong><button type="button" @click="step = 6" class="text-[#087F5B] underline">Edit</button></div>
+                        <div class="flex justify-between"><strong class="text-[#1A2332] uppercase">Assessment &amp; Next Visit</strong><button type="button" @click="step = 6" class="text-[#1A2332] underline">Edit</button></div>
                         <div>Progress Status: <strong x-text="form.overall_business_status"></strong></div>
                         <div>Next Action: <strong x-text="form.next_agreed_action"></strong> (<span x-text="form.next_follow_up_date"></span>)</div>
                     </div>
@@ -530,9 +530,9 @@
                     <button type="button" x-show="step > 1" @click="prevStep()" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9] min-h-[44px]">Previous</button>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" x-show="step < 6" @click="nextStep()" class="px-5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">Next</button>
-                    <button type="button" x-show="step === 6" @click="nextStep()" class="px-5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">Review Visit</button>
-                    <button type="submit" x-show="step === 7" :disabled="submitting" class="px-5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px] disabled:opacity-60">
+                    <button type="button" x-show="step < 6" @click="nextStep()" class="px-5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">Next</button>
+                    <button type="button" x-show="step === 6" @click="nextStep()" class="px-5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">Review Visit</button>
+                    <button type="submit" x-show="step === 7" :disabled="submitting" class="px-5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px] disabled:opacity-60">
                         <span x-text="submitting ? 'Submitting...' : 'Submit Follow-Up'"></span>
                     </button>
                 </div>

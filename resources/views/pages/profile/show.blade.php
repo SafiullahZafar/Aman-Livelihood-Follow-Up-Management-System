@@ -1,7 +1,7 @@
 <x-layouts.app title="My Profile" :breadcrumbs="[['label' => 'My Profile']]">
     <div class="max-w-3xl space-y-6">
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs flex items-center gap-4">
-            <div class="w-16 h-16 rounded-full bg-[#087F5B] text-white text-xl font-bold flex items-center justify-center shrink-0">
+            <div class="w-16 h-16 rounded-full bg-[#1A2332] text-white text-xl font-bold flex items-center justify-center shrink-0">
                 {{ $currentUserInitials }}
             </div>
             <div>

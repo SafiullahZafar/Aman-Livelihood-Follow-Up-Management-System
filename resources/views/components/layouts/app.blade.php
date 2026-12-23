@@ -41,7 +41,7 @@
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             @click="mobileMenuOpen = false"
-            class="fixed inset-0 z-40 bg-[#152B3C]/50 backdrop-blur-xs lg:hidden no-print"
+            class="fixed inset-0 z-40 bg-[#1A2332]/50 backdrop-blur-xs lg:hidden no-print"
         ></div>
 
         {{-- Sidebar --}}
@@ -216,11 +216,11 @@
 
                         <button type="button" @click="resetModalOpen = true"
                             class="w-full flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
-                            style="color: #B45309;"
+                            style="color: #1A2332;"
                             onmouseover="this.style.background='rgba(0,0,0,0.07)'" onmouseout="this.style.background='transparent'"
                             title="Reset Demo"
                         >
-                            <i data-lucide="rotate-ccw" class="shrink-0" style="width:18px;height:18px;color:#B45309;"></i>
+                            <i data-lucide="rotate-ccw" class="shrink-0" style="width:18px;height:18px;color:#1A2332;"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Reset Demo</span>
                         </button>
 
@@ -344,7 +344,7 @@
                                     <a href="{{ $item['url'] }}" class="block px-4 py-3 transition-colors"
                                        onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'">
                                         <div class="flex items-start gap-2.5">
-                                            <span class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:{{ $item['badge_color'] === 'danger' ? '#DC2626' : ($item['badge_color'] === 'warning' ? '#F59E0B' : '#1A2332') }};"></span>
+                                            <span class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:{{ $item['badge_color'] === 'danger' ? '#DC2626' : ($item['badge_color'] === 'warning' ? '#AEB2BC' : '#1A2332') }};"></span>
                                             <div class="min-w-0 flex-1">
                                                 <div class="text-xs font-semibold text-[#1A2332] truncate">{{ $item['title'] }}</div>
                                                 <div class="text-[11px] text-[#9CA3AF] mt-0.5">{{ $item['subtitle'] }}</div>
@@ -407,7 +407,7 @@
                                     class="w-full text-left px-4 py-2.5 text-xs font-medium flex items-center gap-2 transition-colors"
                                     style="color:#1A2332;"
                                     onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'">
-                                <i data-lucide="rotate-ccw" style="width:14px;height:14px;color:#F59E0B;"></i>
+                                <i data-lucide="rotate-ccw" style="width:14px;height:14px;color:#AEB2BC;"></i>
                                 <span>Reset Demo Data</span>
                             </button>
 

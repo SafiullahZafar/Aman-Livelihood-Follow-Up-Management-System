@@ -83,7 +83,7 @@
 
             <div class="pt-4 border-t border-[#E4E7EC] flex items-center justify-end gap-3">
                 <a href="{{ route('programmes.index') }}" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#667085] min-h-[44px] inline-flex items-center">Cancel</a>
-                <button type="submit" class="px-5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                <button type="submit" class="px-5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                     {{ $isEdit ? 'Save Changes' : 'Create Programme' }}
                 </button>
             </div>

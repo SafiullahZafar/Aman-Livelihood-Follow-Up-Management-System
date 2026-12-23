@@ -94,7 +94,7 @@
             </div>
             <div class="mt-3 flex items-center justify-end gap-2">
                 <a href="{{ route('support-requests.index') }}" class="px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#667085] min-h-[44px] inline-flex items-center">Reset</a>
-                <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#087F5B] text-white text-xs font-semibold min-h-[44px]">Apply Filters</button>
+                <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#1A2332] text-white text-xs font-semibold min-h-[44px]">Apply Filters</button>
             </div>
         </form>
 
@@ -128,7 +128,7 @@
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->priority" /></td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->status" /></td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <button type="button" @click="openRequest({{ $req->id }})" class="inline-flex items-center px-3 py-1.5 rounded-[8px] bg-[#087F5B] text-white text-xs font-semibold hover:bg-[#065F46]">View Request</button>
+                                    <button type="button" @click="openRequest({{ $req->id }})" class="inline-flex items-center px-3 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold hover:bg-[#0D1420]">View Request</button>
                                 </td>
                             </tr>
                         @endforeach
@@ -139,13 +139,13 @@
         @endif
 
         {{-- Detail Drawer --}}
-        <div x-show="selected" x-cloak class="fixed inset-0 z-50 flex justify-end bg-[#152B3C]/50">
+        <div x-show="selected" x-cloak class="fixed inset-0 z-50 flex justify-end bg-[#1A2332]/50">
             <div @click.outside="selected = null" class="bg-white w-full max-w-lg h-full overflow-y-auto p-6 shadow-2xl">
                 <template x-if="selected">
                     <div class="space-y-5">
                         <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
                             <div>
-                                <div class="text-xs font-semibold text-[#087F5B]" x-text="selected.code"></div>
+                                <div class="text-xs font-semibold text-[#1A2332]" x-text="selected.code"></div>
                                 <h3 class="text-lg font-bold text-[#182230]" x-text="selected.type"></h3>
                             </div>
                             <button type="button" @click="selected = null" class="p-2 rounded-lg text-[#667085] hover:bg-[#F5F7F9]"><i data-lucide="x" class="w-5 h-5"></i></button>
@@ -154,7 +154,7 @@
                         <dl class="grid grid-cols-2 gap-4 text-xs">
                             <div><dt class="text-[#667085]">Beneficiary</dt><dd class="mt-0.5 font-semibold" x-text="selected.beneficiary"></dd></div>
                             <div><dt class="text-[#667085]">Supported Business</dt><dd class="mt-0.5 font-semibold" x-text="selected.business"></dd></div>
-                            <div><dt class="text-[#667085]">Related Follow-Up</dt><dd class="mt-0.5"><a :href="selected.visit_url" class="font-semibold text-[#087F5B] hover:underline" x-text="selected.visit_code"></a></dd></div>
+                            <div><dt class="text-[#667085]">Related Follow-Up</dt><dd class="mt-0.5"><a :href="selected.visit_url" class="font-semibold text-[#1A2332] hover:underline" x-text="selected.visit_code"></a></dd></div>
                             <div><dt class="text-[#667085]">Priority / Status</dt><dd class="mt-0.5 font-semibold" x-text="selected.priority + ' • ' + selected.status"></dd></div>
                             <div><dt class="text-[#667085]">Requested By</dt><dd class="mt-0.5 font-medium" x-text="selected.requested_by"></dd></div>
                             <div><dt class="text-[#667085]">Request Date</dt><dd class="mt-0.5 font-medium" x-text="selected.request_date"></dd></div>
@@ -205,7 +205,7 @@
                                         <div class="text-xs text-[#16A34A] font-medium">Assistance delivery has already been recorded for this request.</div>
                                     </template>
                                 </div>
-                                <button type="submit" class="w-full py-2.5 px-4 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">Save Update</button>
+                                <button type="submit" class="w-full py-2.5 px-4 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">Save Update</button>
                             </form>
                         @endif
                     </div>

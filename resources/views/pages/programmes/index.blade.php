@@ -7,7 +7,7 @@
                 <p class="mt-1 text-sm text-[#667085]">Manage welfare livelihood programmes, target beneficiaries, and regional assistance delivery.</p>
             </div>
             @if(auth()->user()->isProgrammeManager())
-                <a href="{{ route('programmes.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                <a href="{{ route('programmes.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     Add Programme
                 </a>
@@ -59,7 +59,7 @@
             </div>
             <div class="mt-3 flex items-center justify-end gap-2">
                 <a href="{{ route('programmes.index') }}" class="px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#667085] hover:bg-[#F5F7F9] min-h-[44px] inline-flex items-center">Reset Filters</a>
-                <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">Apply Filters</button>
+                <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">Apply Filters</button>
             </div>
         </form>
 
@@ -93,10 +93,10 @@
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $programme->starting_date ? $programme->starting_date->format('d M Y') : 'N/A' }}</td>
                                 <td class="py-3.5 px-4 font-medium text-[#182230]">{{ $programme->active_beneficiaries_count }}</td>
                                 <td class="py-3.5 px-4 font-medium text-[#182230]">{{ $programme->active_businesses_count }}</td>
-                                <td class="py-3.5 px-4 font-semibold text-[#087F5B]">PKR {{ number_format((int) ($assistanceTotalsByProgramme[$programme->id] ?? 0)) }}</td>
+                                <td class="py-3.5 px-4 font-semibold text-[#1A2332]">PKR {{ number_format((int) ($assistanceTotalsByProgramme[$programme->id] ?? 0)) }}</td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$programme->status" /></td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
-                                    <a href="{{ route('programmes.show', $programme) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] bg-[#087F5B] text-white text-xs font-semibold hover:bg-[#065F46]">View</a>
+                                    <a href="{{ route('programmes.show', $programme) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold hover:bg-[#0D1420]">View</a>
                                     @if(auth()->user()->isProgrammeManager())
                                         <a href="{{ route('programmes.edit', $programme) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9]">Edit</a>
                                         @if($programme->status !== 'Archived')
@@ -115,7 +115,7 @@
                     <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-4 space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
-                                <div class="text-xs font-semibold text-[#087F5B]">{{ $branding->displayCode($programme->code) }}</div>
+                                <div class="text-xs font-semibold text-[#1A2332]">{{ $branding->displayCode($programme->code) }}</div>
                                 <div class="text-base font-bold text-[#182230]">{{ $programme->name }}</div>
                                 <div class="text-xs text-[#667085]">{{ $programme->location }}</div>
                             </div>
@@ -123,10 +123,10 @@
                         </div>
                         <div class="grid grid-cols-2 gap-2 text-xs pt-2 border-t border-[#E4E7EC]">
                             <div><span class="text-[#667085]">Beneficiaries:</span> <strong>{{ $programme->active_beneficiaries_count }}</strong></div>
-                            <div><span class="text-[#667085]">Assistance:</span> <strong class="text-[#087F5B]">PKR {{ number_format((int) ($assistanceTotalsByProgramme[$programme->id] ?? 0)) }}</strong></div>
+                            <div><span class="text-[#667085]">Assistance:</span> <strong class="text-[#1A2332]">PKR {{ number_format((int) ($assistanceTotalsByProgramme[$programme->id] ?? 0)) }}</strong></div>
                         </div>
                         <div class="flex gap-2">
-                            <a href="{{ route('programmes.show', $programme) }}" class="flex-1 py-2.5 px-3 rounded-[10px] bg-[#087F5B] text-white text-xs font-semibold min-h-[44px] flex items-center justify-center">View Programme</a>
+                            <a href="{{ route('programmes.show', $programme) }}" class="flex-1 py-2.5 px-3 rounded-[10px] bg-[#1A2332] text-white text-xs font-semibold min-h-[44px] flex items-center justify-center">View Programme</a>
                             @if(auth()->user()->isProgrammeManager())
                                 <a href="{{ route('programmes.edit', $programme) }}" class="flex-1 py-2.5 px-3 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] min-h-[44px] flex items-center justify-center">Edit</a>
                             @endif
@@ -139,7 +139,7 @@
         @endif
 
         {{-- Archive Modal --}}
-        <div x-show="archiveModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50">
+        <div x-show="archiveModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
             <div @click.outside="archiveModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-md w-full p-6">
                 <h3 class="text-base font-semibold text-[#182230]">Archive Programme?</h3>
                 <p class="mt-2 text-sm text-[#667085]">Are you sure you want to archive <strong x-text="archiveName"></strong>? Historical records will remain accessible.</p>

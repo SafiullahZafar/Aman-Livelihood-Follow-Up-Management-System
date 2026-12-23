@@ -14,7 +14,7 @@
                     <a href="{{ route('programmes.edit', $programme) }}" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9] min-h-[44px] inline-flex items-center gap-1.5">
                         <i data-lucide="pencil" class="w-4 h-4"></i> Edit Programme
                     </a>
-                    <a href="{{ route('beneficiaries.create') }}" class="px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px] inline-flex items-center gap-1.5">
+                    <a href="{{ route('beneficiaries.create') }}" class="px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px] inline-flex items-center gap-1.5">
                         <i data-lucide="user-plus" class="w-4 h-4"></i> Add Beneficiary
                     </a>
                 </div>
@@ -51,10 +51,10 @@
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Section E &mdash; Programme Progress</h3>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-5 gap-4 text-sm">
-                <div><div class="text-xs text-[#667085]">Operational Businesses</div><div class="mt-1 text-lg font-bold text-[#087F5B]">{{ $stats['operational_businesses'] }} / {{ $stats['supported_businesses'] }}</div></div>
+                <div><div class="text-xs text-[#667085]">Operational Businesses</div><div class="mt-1 text-lg font-bold text-[#1A2332]">{{ $stats['operational_businesses'] }} / {{ $stats['supported_businesses'] }}</div></div>
                 <div><div class="text-xs text-[#667085]">Reported Income Improvement</div><div class="mt-1 text-lg font-bold text-[#182230]">{{ $stats['improved_income_businesses'] }}</div></div>
                 <div><div class="text-xs text-[#667085]">Follow-Up Completion</div><div class="mt-1 text-lg font-bold text-[#182230]">{{ $stats['completed_visits'] }} completed</div></div>
-                <div><div class="text-xs text-[#667085]">Open Assistance Requests</div><div class="mt-1 text-lg font-bold text-[#B45309]">{{ $stats['open_requests'] }}</div></div>
+                <div><div class="text-xs text-[#667085]">Open Assistance Requests</div><div class="mt-1 text-lg font-bold text-[#1A2332]">{{ $stats['open_requests'] }}</div></div>
                 <div><div class="text-xs text-[#667085]">Businesses Needing Support</div><div class="mt-1 text-lg font-bold text-[#182230]">{{ $stats['businesses_requiring_support'] }}</div></div>
             </div>
         </div>
@@ -76,7 +76,7 @@
                                     <td class="py-3 px-4 text-[#667085]">{{ $b->city }}</td>
                                     <td class="py-3 px-4 text-[#667085]">{{ $b->existing_skills }}</td>
                                     <td class="py-3 px-4"><x-status-badge :status="$b->status" /></td>
-                                    <td class="py-3 px-4 text-right"><a href="{{ route('beneficiaries.show', $b) }}" class="text-xs font-semibold text-[#087F5B] hover:underline">View Profile</a></td>
+                                    <td class="py-3 px-4 text-right"><a href="{{ route('beneficiaries.show', $b) }}" class="text-xs font-semibold text-[#1A2332] hover:underline">View Profile</a></td>
                                 </tr>
                             @endforeach
                         </tbody>
@@ -101,9 +101,9 @@
                                     <td class="py-3 px-4 font-semibold">{{ $biz->name }}</td>
                                     <td class="py-3 px-4 text-[#667085]">{{ $biz->beneficiary->name }}</td>
                                     <td class="py-3 px-4 text-[#667085]">{{ $biz->category }}</td>
-                                    <td class="py-3 px-4 font-bold text-[#087F5B]">PKR {{ number_format($biz->latest_monthly_profit) }}</td>
+                                    <td class="py-3 px-4 font-bold text-[#1A2332]">PKR {{ number_format($biz->latest_monthly_profit) }}</td>
                                     <td class="py-3 px-4"><x-status-badge :status="$biz->progress_status" /></td>
-                                    <td class="py-3 px-4 text-right"><a href="{{ route('businesses.show', $biz) }}" class="text-xs font-semibold text-[#087F5B] hover:underline">View Business</a></td>
+                                    <td class="py-3 px-4 text-right"><a href="{{ route('businesses.show', $biz) }}" class="text-xs font-semibold text-[#1A2332] hover:underline">View Business</a></td>
                                 </tr>
                             @endforeach
                         </tbody>

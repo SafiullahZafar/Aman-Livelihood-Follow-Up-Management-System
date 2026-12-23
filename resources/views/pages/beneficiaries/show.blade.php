@@ -22,7 +22,7 @@
         {{-- Profile Header --}}
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div class="flex items-center gap-4">
-                <div class="w-14 h-14 rounded-full bg-[#087F5B] text-white text-lg font-bold flex items-center justify-center shrink-0">
+                <div class="w-14 h-14 rounded-full bg-[#1A2332] text-white text-lg font-bold flex items-center justify-center shrink-0">
                     {{ $beneficiary->initials }}
                 </div>
                 <div>
@@ -41,23 +41,23 @@
                     <a href="{{ route('beneficiaries.edit', $beneficiary) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
                         <i data-lucide="pencil" class="w-4 h-4"></i> Edit Beneficiary
                     </a>
-                    <button type="button" @click="astModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#152B3C] hover:bg-slate-800 text-white text-xs font-semibold min-h-[44px]">
+                    <button type="button" @click="astModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-slate-800 text-white text-xs font-semibold min-h-[44px]">
                         <i data-lucide="hand-helping" class="w-4 h-4"></i> Record Assistance
                     </button>
                     @if(!$business)
-                        <a href="{{ route('businesses.create', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                        <a href="{{ route('businesses.create', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                             <i data-lucide="store" class="w-4 h-4"></i> Add Supported Business
                         </a>
                     @endif
                 @endif
 
                 @if($business)
-                    <a href="{{ route('businesses.show', $business) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                    <a href="{{ route('businesses.show', $business) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                         <i data-lucide="store" class="w-4 h-4"></i> View Business
                     </a>
                     @if(auth()->user()->isProgrammeManager())
                         <a href="{{ route('reports.index', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
-                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#087F5B]"></i> View Impact Report
+                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1A2332]"></i> View Impact Report
                         </a>
                     @endif
                 @endif
@@ -80,7 +80,7 @@
                     <button
                         type="button"
                         @click="tab = '{{ $key }}'"
-                        :class="tab === '{{ $key }}' ? 'bg-[#087F5B] text-white' : 'text-[#667085] hover:bg-[#F5F7F9] hover:text-[#182230]'"
+                        :class="tab === '{{ $key }}' ? 'bg-[#1A2332] text-white' : 'text-[#667085] hover:bg-[#F5F7F9] hover:text-[#182230]'"
                         class="px-3.5 py-2 rounded-[8px] text-xs font-semibold transition-colors min-h-[40px]"
                     >
                         {{ $label }}
@@ -128,7 +128,7 @@
         <div x-show="tab === 'programme'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Programme Enrollment</h3>
             <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
-                <div><dt class="text-xs text-[#667085]">Assigned Programme</dt><dd class="mt-0.5 font-semibold"><a href="{{ route('programmes.show', $beneficiary->programme) }}" class="text-[#087F5B] hover:underline">{{ $beneficiary->programme->name }}</a></dd></div>
+                <div><dt class="text-xs text-[#667085]">Assigned Programme</dt><dd class="mt-0.5 font-semibold"><a href="{{ route('programmes.show', $beneficiary->programme) }}" class="text-[#1A2332] hover:underline">{{ $beneficiary->programme->name }}</a></dd></div>
                 <div><dt class="text-xs text-[#667085]">Enrollment Date</dt><dd class="mt-0.5 font-medium">{{ ($beneficiary->enrollment_date ?? $beneficiary->registration_date)->format('d F Y') }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo ? 'Demo Field Officer' : $beneficiary->assignedOfficer?->name }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Beneficiary Status</dt><dd class="mt-1"><x-status-badge :status="$beneficiary->status" /></dd></div>
@@ -148,7 +148,7 @@
                 <div class="p-5 border-b border-[#E4E7EC] flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-[#182230]">Detailed Assistance History</h3>
                     @if(auth()->user()->isProgrammeManager())
-                        <button type="button" @click="astModal = true" class="px-3 py-1.5 rounded-[8px] bg-[#087F5B] text-white text-xs font-semibold">Add Assistance</button>
+                        <button type="button" @click="astModal = true" class="px-3 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold">Add Assistance</button>
                     @endif
                 </div>
                 @if($assistanceRecords->isEmpty())
@@ -177,7 +177,7 @@
                                         <td class="py-3 px-4 font-medium">{{ $ast->assistance_type }}</td>
                                         <td class="py-3 px-4 text-[#667085]">{{ $ast->description ?? $ast->purpose }}</td>
                                         <td class="py-3 px-4">{{ $ast->quantity }}</td>
-                                        <td class="py-3 px-4 font-semibold text-[#087F5B]">{{ $ast->formatted_value }}</td>
+                                        <td class="py-3 px-4 font-semibold text-[#1A2332]">{{ $ast->formatted_value }}</td>
                                         <td class="py-3 px-4"><x-status-badge :status="$ast->assistance_stage" /></td>
                                         <td class="py-3 px-4 text-[#667085]">{{ $isGenericDemo ? 'Demo Manager' : ($ast->recordedBy?->name ?? 'System') }}</td>
                                         @if(auth()->user()->isProgrammeManager())
@@ -202,7 +202,7 @@
             @if($business)
                 <div class="flex items-center justify-between pb-3 border-b border-[#E4E7EC]">
                     <h3 class="text-sm font-semibold text-[#182230]">{{ $business->name }} ({{ $branding->displayCode($business->business_code) }})</h3>
-                    <a href="{{ route('businesses.show', $business) }}" class="text-xs font-semibold text-[#087F5B] hover:underline">Open Business &amp; Livelihood Profile</a>
+                    <a href="{{ route('businesses.show', $business) }}" class="text-xs font-semibold text-[#1A2332] hover:underline">Open Business &amp; Livelihood Profile</a>
                 </div>
                 <dl class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                     <div><dt class="text-xs text-[#667085]">Category</dt><dd class="mt-0.5 font-medium">{{ $business->category }}</dd></div>
@@ -221,9 +221,9 @@
             <div class="mt-5 relative pl-6 border-l-2 border-[#E4E7EC] space-y-5">
                 @forelse($visits as $visit)
                     <div class="relative">
-                        <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full {{ $visit->isCompleted() ? 'bg-[#087F5B]' : 'bg-[#2563EB]' }} border-2 border-white"></span>
+                        <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full {{ $visit->isCompleted() ? 'bg-[#1A2332]' : 'bg-[#1A2332]' }} border-2 border-white"></span>
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <a href="{{ route('follow-ups.show', $visit) }}" class="text-sm font-semibold text-[#182230] hover:text-[#087F5B]">
+                            <a href="{{ route('follow-ups.show', $visit) }}" class="text-sm font-semibold text-[#182230] hover:text-[#1A2332]">
                                 Month {{ $visit->follow_up_number }} ({{ $visit->visit_code }}) &bull; {{ ($visit->visit_date ?? $visit->scheduled_date)->format('d M Y') }}
                             </a>
                             <x-status-badge :status="$visit->visit_status" />
@@ -250,7 +250,7 @@
                     @foreach($requests as $req)
                         <div class="p-4 rounded-[10px] border border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3">
                             <div>
-                                <div class="text-xs font-semibold text-[#087F5B]">{{ $req->request_code }} &bull; {{ $req->request_type }}</div>
+                                <div class="text-xs font-semibold text-[#1A2332]">{{ $req->request_code }} &bull; {{ $req->request_type }}</div>
                                 <div class="text-sm text-[#182230] mt-0.5">{{ $req->requested_assistance }}</div>
                                 @if($req->resolution_notes)
                                     <div class="text-xs text-[#16A34A] mt-1">Resolution: {{ $req->resolution_notes }}</div>
@@ -302,7 +302,7 @@
 
         {{-- Record Assistance Modal --}}
         @if(auth()->user()->isProgrammeManager())
-            <div x-show="astModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#152B3C]/50">
+            <div x-show="astModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
                 <div @click.outside="astModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
                     <h3 class="text-base font-bold text-[#182230]">Record Livelihood Assistance</h3>
                     <form method="POST" action="{{ route('assistance.store') }}" class="mt-4 space-y-4">
@@ -345,7 +345,7 @@
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold mb-1">Total Value</label>
-                                <div class="px-3 py-2 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] text-xs font-bold text-[#087F5B] min-h-[44px] flex items-center" x-text="astTotal"></div>
+                                <div class="px-3 py-2 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] text-xs font-bold text-[#1A2332] min-h-[44px] flex items-center" x-text="astTotal"></div>
                             </div>
                         </div>
 
@@ -372,7 +372,7 @@
 
                         <div class="flex justify-end gap-2 pt-2">
                             <button type="button" @click="astModal = false" class="px-4 py-2 rounded-[10px] border border-[#E4E7EC] text-xs font-semibold min-h-[44px]">Cancel</button>
-                            <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#087F5B] text-white text-xs font-semibold min-h-[44px]">Save Assistance</button>
+                            <button type="submit" class="px-4 py-2 rounded-[10px] bg-[#1A2332] text-white text-xs font-semibold min-h-[44px]">Save Assistance</button>
                         </div>
                     </form>
                 </div>

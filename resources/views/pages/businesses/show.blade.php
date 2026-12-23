@@ -3,7 +3,7 @@
         {{-- Header --}}
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <div class="text-xs font-semibold uppercase tracking-wider text-[#087F5B]">Business &amp; Livelihood Profile</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-[#1A2332]">Business &amp; Livelihood Profile</div>
                 <div class="flex flex-wrap items-center gap-2.5 mt-0.5">
                     <h2 class="text-xl font-bold text-[#182230]">{{ $business->name }}</h2>
                     <x-status-badge :status="$business->operational_status" />
@@ -14,13 +14,13 @@
                     <span>&bull;</span>
                     <span>Category: <strong class="text-[#182230]">{{ $business->category }}</strong></span>
                     <span>&bull;</span>
-                    <span>Beneficiary: <a href="{{ route('beneficiaries.show', $business->beneficiary) }}" class="font-semibold text-[#087F5B] hover:underline">{{ $business->beneficiary->name }}</a></span>
+                    <span>Beneficiary: <a href="{{ route('beneficiaries.show', $business->beneficiary) }}" class="font-semibold text-[#1A2332] hover:underline">{{ $business->beneficiary->name }}</a></span>
                 </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
                 @if($nextEligibleVisit && auth()->user()->can('conduct', $nextEligibleVisit))
-                    <a href="{{ route('follow-ups.conduct', $nextEligibleVisit) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#087F5B] hover:bg-[#065F46] text-white text-xs font-semibold min-h-[44px]">
+                    <a href="{{ route('follow-ups.conduct', $nextEligibleVisit) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                         <i data-lucide="clipboard-check" class="w-4 h-4"></i> Record Follow-Up
                     </a>
                 @endif
@@ -29,7 +29,7 @@
                         <i data-lucide="pencil" class="w-4 h-4"></i> Edit
                     </a>
                     <a href="{{ route('reports.index', ['business_id' => $business->id]) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
-                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#087F5B]"></i> Impact Report
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1A2332]"></i> Impact Report
                     </a>
                 @endif
             </div>
@@ -44,8 +44,8 @@
                 <div><dt class="text-xs text-[#667085]">Business Category</dt><dd class="mt-0.5 font-medium">{{ $business->category }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">City</dt><dd class="mt-0.5 font-medium">{{ $business->city ?? $business->beneficiary->city }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Starting Date</dt><dd class="mt-0.5 font-medium">{{ $business->starting_date->format('d F Y') }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Initial Assistance Provided</dt><dd class="mt-0.5 font-bold text-[#087F5B]">PKR {{ number_format($financials['initial_assistance']) }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Additional Assistance</dt><dd class="mt-0.5 font-bold text-[#2563EB]">PKR {{ number_format($financials['additional_assistance']) }}</dd></div>
+                <div><dt class="text-xs text-[#667085]">Initial Assistance Provided</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['initial_assistance']) }}</dd></div>
+                <div><dt class="text-xs text-[#667085]">Additional Assistance</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['additional_assistance']) }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo ? 'Demo Field Officer' : $business->assignedOfficer?->name }}</dd></div>
                 @if($business->initial_assistance_summary)
                     <div class="sm:col-span-4"><dt class="text-xs text-[#667085]">Initial Assistance Summary</dt><dd class="mt-0.5 text-xs text-[#182230]">{{ $business->initial_assistance_summary }}</dd></div>
@@ -98,7 +98,7 @@
                             <tr><td class="py-3 px-4 font-semibold">Customers</td>@foreach($completedVisits as $visit)<td class="py-3 px-4">{{ $visit->customers_count }}</td>@endforeach</tr>
                             <tr><td class="py-3 px-4 font-semibold">Revenue</td>@foreach($completedVisits as $visit)<td class="py-3 px-4">PKR {{ number_format($visit->monthly_revenue) }}</td>@endforeach</tr>
                             <tr><td class="py-3 px-4 font-semibold">Expenses</td>@foreach($completedVisits as $visit)<td class="py-3 px-4 text-[#667085]">PKR {{ number_format($visit->monthly_expenses) }}</td>@endforeach</tr>
-                            <tr><td class="py-3 px-4 font-semibold">Net Business Income</td>@foreach($completedVisits as $visit)<td class="py-3 px-4 font-bold {{ $visit->monthly_net_profit >= 0 ? 'text-[#087F5B]' : 'text-[#DC2626]' }}">PKR {{ number_format($visit->monthly_net_profit) }}</td>@endforeach</tr>
+                            <tr><td class="py-3 px-4 font-semibold">Net Business Income</td>@foreach($completedVisits as $visit)<td class="py-3 px-4 font-bold {{ $visit->monthly_net_profit >= 0 ? 'text-[#1A2332]' : 'text-[#DC2626]' }}">PKR {{ number_format($visit->monthly_net_profit) }}</td>@endforeach</tr>
                             <tr><td class="py-3 px-4 font-semibold">Progress Status</td>@foreach($completedVisits as $visit)<td class="py-3 px-4"><x-status-badge :status="$visit->overall_business_status" /></td>@endforeach</tr>
                             <tr><td class="py-3 px-4 font-semibold">Independent Income</td>@foreach($completedVisits as $visit)<td class="py-3 px-4"><x-status-badge :status="$visit->welfare_independent_income ?? 'Not Assessed'" /></td>@endforeach</tr>
                             <tr><td class="py-3 px-4 font-semibold">Household Contribution</td>@foreach($completedVisits as $visit)<td class="py-3 px-4"><x-status-badge :status="$visit->welfare_household_contribution ?? 'Not Assessed'" /></td>@endforeach</tr>
@@ -116,7 +116,7 @@
                 <div class="mt-5 relative pl-6 border-l-2 border-[#E4E7EC] space-y-5">
                     @foreach($business->activityLogs as $log)
                         <div class="relative">
-                            <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-[#087F5B] border-2 border-white"></span>
+                            <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-[#1A2332] border-2 border-white"></span>
                             <div class="text-xs font-semibold text-[#667085]">{{ $log->occurred_at->format('d F Y') }}</div>
                             <div class="text-sm font-semibold text-[#182230] mt-0.5">{{ $log->title }}</div>
                             @if($log->description)
@@ -132,7 +132,7 @@
                 <dl class="mt-4 space-y-4 text-sm">
                     <div><dt class="text-xs text-[#667085]">Latest Agreed Action</dt><dd class="mt-1 font-medium">{{ $business->next_agreed_action ?? 'Pending next follow-up' }}</dd></div>
                     <div><dt class="text-xs text-[#667085]">Responsible Person</dt><dd class="mt-1 font-medium">{{ $business->next_action_responsible ?? 'N/A' }}</dd></div>
-                    <div><dt class="text-xs text-[#667085]">Next Visit Date</dt><dd class="mt-1 font-semibold text-[#087F5B]">{{ $business->next_visit_date ? $business->next_visit_date->format('d F Y') : 'Not scheduled' }}</dd></div>
+                    <div><dt class="text-xs text-[#667085]">Next Visit Date</dt><dd class="mt-1 font-semibold text-[#1A2332]">{{ $business->next_visit_date ? $business->next_visit_date->format('d F Y') : 'Not scheduled' }}</dd></div>
                     <div>
                         <dt class="text-xs text-[#667085]">Outstanding Assistance Requests</dt>
                         <dd class="mt-1 font-medium">{{ $outstandingSupport->isEmpty() ? 'None — all requests resolved' : $outstandingSupport->pluck('request_type')->implode(', ') }}</dd>
@@ -163,7 +163,7 @@
                                 <td class="py-3 px-4 font-semibold">{{ $ast->assistance_type }}</td>
                                 <td class="py-3 px-4 text-[#667085]">{{ $ast->description ?? $ast->purpose }}</td>
                                 <td class="py-3 px-4">{{ $ast->quantity }}</td>
-                                <td class="py-3 px-4 font-semibold text-[#087F5B]">{{ $ast->formatted_value }}</td>
+                                <td class="py-3 px-4 font-semibold text-[#1A2332]">{{ $ast->formatted_value }}</td>
                                 <td class="py-3 px-4"><x-status-badge :status="$ast->assistance_stage" /></td>
                             </tr>
                         @empty
@@ -186,9 +186,9 @@
                         data: {
                             labels: chartData.labels,
                             datasets: [
-                                { label: 'Revenue', data: chartData.revenue, backgroundColor: '#087F5B', borderRadius: 6 },
-                                { label: 'Expenses', data: chartData.expenses, backgroundColor: '#F59E0B', borderRadius: 6 },
-                                { label: 'Net Business Income', data: chartData.profit, backgroundColor: '#2563EB', borderRadius: 6 },
+                                { label: 'Revenue', data: chartData.revenue, backgroundColor: '#1A2332', borderRadius: 6 },
+                                { label: 'Expenses', data: chartData.expenses, backgroundColor: '#AEB2BC', borderRadius: 6 },
+                                { label: 'Net Business Income', data: chartData.profit, backgroundColor: '#1A2332', borderRadius: 6 },
                             ]
                         },
                         options: {
@@ -209,7 +209,7 @@
                             datasets: [{
                                 label: 'Customers',
                                 data: chartData.customers,
-                                borderColor: '#087F5B',
+                                borderColor: '#1A2332',
                                 backgroundColor: 'rgba(8, 127, 91, 0.12)',
                                 borderWidth: 2.5,
                                 tension: 0.3,
