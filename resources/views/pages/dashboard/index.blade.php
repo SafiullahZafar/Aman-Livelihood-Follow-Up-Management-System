@@ -1,10 +1,10 @@
 <x-layouts.app title="Programme Dashboard" :breadcrumbs="[['label' => 'Programme Dashboard']]">
-    <div x-data="{ reopenModalOpen: false }" class="space-y-6">
+    <div x-data="{ reopenModalOpen: false }" class="space-y-8">
         {{-- Page Header --}}
-        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h2 class="text-xl font-bold text-[#1A2332]">Welcome back, {{ $currentUserName }}</h2>
+        <div class="flex items-center justify-between gap-4 py-3 mb-4" style="border-bottom: 1px solid #E8EAED;">
+            <h2 class="text-2xl font-extrabold text-[#1A2332] tracking-tight whitespace-nowrap">Welcome back, {{ $currentUserName }}</h2>
 
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2 shrink-0">
                 <form method="GET" action="{{ route('dashboard') }}">
                     <select
                         name="range"
@@ -331,7 +331,31 @@
                     });
                 }
 
-                // Customer chart now handled by Alpine.js dropdown component above
+                const custCtx = document.getElementById('dashboardCustomerChart');
+                if (custCtx && window.Chart) {
+                    new window.Chart(custCtx, {
+                        type: 'bar',
+                        data: {
+                            labels: chartData.labels,
+                            datasets: [{
+                                label: 'Customers',
+                                data: chartData.customers,
+                                backgroundColor: ['#1A2332', '#2D3F55', '#D2FF4C'],
+                                borderRadius: 10,
+                                barThickness: 40,
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { precision: 0, font: { size: 11 } } },
+                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                            }
+                        }
+                    });
+                }
             });
         </script>
     @endpush

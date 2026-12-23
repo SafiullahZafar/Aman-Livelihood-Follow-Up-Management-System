@@ -429,7 +429,7 @@
             </header>
 
             {{-- Page Content --}}
-            <main class="flex-1 p-4 sm:p-6 max-w-[1600px] w-full mx-auto">
+            <main class="flex-1 px-4 sm:px-6 pt-10 pb-9 max-w-[1600px] w-full mx-auto">
                 {{ $slot }}
             </main>
 
