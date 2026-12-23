@@ -56,10 +56,14 @@ The application intentionally supports two distinct login experiences via `App\S
 1. **Normal Login (Email & Password):**
    - Displays **Aman Welfare Organization** and **Livelihood Follow-Up Management System**.
    - Displays the authenticated user's configured name (`Ahmed Raza` or `Ayesha Khan`) and email address.
-2. **Generic Demo Login (One-Click Demo Buttons):**
+2. **Dedicated Demo Page (`/demo`):**
+   - Provides one-click entry as Programme Manager or Field Officer and explains the demo's fictional data and available workflows.
+   - If `DEMO_ACCESS_PASSWORD` is configured, visitors must unlock the demo before using either quick-login button.
+3. **Generic Demo Login (One-Click Demo Buttons):**
    - Displays **Demo Welfare** as the organization name and **Demo** as the user name across the sidebar, navigation, profile, pages, printable reports, and CSV exports.
    - Neutralizes organization-specific IDs (e.g., `AWO-BEN-001` displays as `BEN-001`) so Pixora Softtech can demonstrate the platform to multiple welfare organizations without branding leakage.
    - Enables the **Switch Demo Role** action in the sidebar and profile menu.
+   - The quick Field Officer button uses the Ayesha Khan demo account. Other seeded Field Officer accounts use normal email/password login and share the organization workspace rather than an isolated generic demo workspace.
 
 | Role | Email | Password |
 | :--- | :--- | :--- |
@@ -100,17 +104,26 @@ The application has two roles. The Programme Manager oversees the current demons
 
 ### Field Officer defaults and case assignment
 
-- The demo includes **10 Field Officer accounts**, each assigned **two beneficiaries and two supported businesses**. The assigned Field Officer is shown on the manager's access page and in the relevant case lists.
+- The initial demo data includes **10 Field Officer accounts**, each assigned **two beneficiaries and two supported businesses**. The Programme Manager can add officers and change assignments, so counts can differ after management actions.
 - By default, Field Officers can view the listed modules, conduct and submit follow-ups, save drafts, reschedule visits, and view/export reports. Other write actions are off unless enabled by the manager.
 - The **Field Officer Access** page shows each officer's assigned beneficiary/business counts and a separate checkbox for each supported module action. Saving an officer's settings takes effect immediately.
 - Enabling a write action does not remove assignment limits: beneficiary, business, assistance, visit, request, and report operations remain scoped to that officer's assigned cases.
 - Programme Managers bypass Field Officer module restrictions and manage all cases in their current workspace. Programme creation and management remain manager-only.
 
+### Officer accounts and case assignments (Programme Manager only)
+
+- **Officer list (`/officer-access`):** Search and filter officers by name, email, officer ID, assigned programme, and account status. The list summarizes assigned beneficiaries, businesses, completed visits, and pending visits.
+- **Create an officer (`/officer-access/create`):** Add an account with a generated `AWO-OFF-###` officer ID, name, email, password, optional assigned programme, province, district, city, joining date, and active/inactive status. The officer receives the standard Field Officer permissions described above.
+- **Officer profile (`/officer-access/{id}`):** Review the officer's profile, assigned cases, visit history, submitted assistance requests, and current module permissions. The edit page can update profile details or password; the manager can activate or deactivate the account. Inactive officers cannot sign in.
+- **Assign or transfer a beneficiary case:** From the officer list, choose a programme, beneficiary, active Field Officer, effective date, and optional reason. The assignment/transfer is recorded. The beneficiary and active business move to the new officer, and upcoming or overdue visits move with the case; completed visits retain their original assigned officer.
+
 ---
 
 ## Implemented Pages & Workflows
 
+- **Dedicated Demo Entry (`/demo`):** Public page for entering an isolated demonstration as Programme Manager or Field Officer, optionally protected by `DEMO_ACCESS_PASSWORD`.
 - **Programme Dashboard (`/dashboard`):** Role- and permission-aware KPI cards, Livelihood Progress & Customer Growth charts, Welfare Impact summary, **Visits Due This Week**, Assistance Requests, Recent Activities, and the demo follow-up exercise.
+- **Field Officer Management (`/officer-access`):** Programme Manager tools to add, search, filter, inspect, edit, activate/deactivate, and assign or transfer cases between Field Officers; individual module permissions are managed here too.
 - **Programmes (`/programmes`, `/programmes/{programme}`):** Programme Managers create/edit/archive programmes; Field Officers can view programmes for their assigned cases.
 - **Beneficiaries (`/beneficiaries`, `/beneficiaries/{beneficiary}`):** Programme Managers manage enrollment and records. Field Officers see their assigned beneficiaries and receive only the additional write actions enabled by the manager. Profile tabs reflect the officer's module access.
 - **Supported Businesses (`/businesses`, `/businesses/{business}`):** Programme Managers manage business records. Field Officers see assigned businesses and receive only manager-enabled write actions; business profiles include progress and assistance details when those modules are available to the officer.
@@ -130,7 +143,7 @@ The application has two roles. The Programme Manager oversees the current demons
   - Month 2: 17 customers | Revenue PKR 25,000 | Expenses PKR 12,000 | Net Business Income PKR 13,000
   - Month 3: 29 customers | Revenue PKR 42,000 | Expenses PKR 18,000 | Net Business Income PKR 24,000
 - **Totals:** Revenue PKR 79,000 | Expenses PKR 37,000 | Net Business Income PKR 42,000 | Average Monthly Income PKR 14,000 | Income Growth 380% | Customer Growth 262.5%.
-- **Workspace Isolation & Reset:** Each visitor session receives an isolated `DemoWorkspace` cloned from the immutable baseline. **Reset Demo** restores only the current session's workspace.
+- **Workspace Isolation & Reset:** Normal organization accounts share the `organization_main` workspace. Each one-click demo session receives its own `DemoWorkspace` cloned from the immutable baseline. **Reset Demo** restores the active workspace from that baseline; resetting a normal organization workspace affects the organization users sharing it.
 
 ---
 
