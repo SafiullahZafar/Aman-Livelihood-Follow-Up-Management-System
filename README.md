@@ -83,20 +83,37 @@ Field Officer demo accounts:
 
 ---
 
-## User Permissions
+## Roles, Modules & Access
 
-- **Programme Manager:** Full access to all existing modules and actions. The **Field Officer Access** page (`/officer-access`) lists all ten officers, the number of beneficiaries and businesses assigned to each, and a per-officer module/action permission matrix.
-- **Field Officers:** Each officer is assigned two beneficiary/business cases. Access to view, create, edit, archive, visit scheduling, support-request status changes, and report export is controlled per officer by the Programme Manager. New officers default to viewing existing modules, conducting visits and saving drafts, rescheduling visits, and viewing/exporting progress reports; creating or archiving records and canceling visits are off by default. Routes, ownership checks, and report queries enforce the selected access and assigned-case scope.
-- **Progress reports:** Available to Field Officers by default and limited to their assigned beneficiaries and businesses. The Programme Manager can turn report viewing and CSV export on or off separately for each officer.
+The application has two roles. The Programme Manager oversees the current demonstration workspace. Field Officers work with their assigned cases only. The manager can configure each Field Officer separately from **Field Officer Access** (`/officer-access`); permissions are enforced on routes and actions, not just hidden from the interface.
+
+| Module | Programme Manager | Field Officer default access |
+| :--- | :--- | :--- |
+| Programmes | View, create, edit, and archive programmes | View programmes connected to assigned cases. Programme changes are manager-only. |
+| Beneficiaries | View, enroll, edit, and archive any workspace beneficiary | View assigned beneficiaries. Create, edit, and archive are off by default; the manager can enable them. New beneficiaries must use a programme assigned to that officer. |
+| Supported Businesses | View, register, edit, and archive any workspace business | View assigned businesses. Create, edit, and archive are off by default; the manager can enable them. Ownership checks keep changes within that officer's assigned cases. |
+| Assistance Records | View, record, edit, and archive assistance | View assistance attached to assigned cases. Record, edit, and archive are off by default and can be enabled by the manager. |
+| Field Follow-Up Visits | View follow-ups across the workspace. Conducting and submitting visits, and saving field drafts, are Field Officer tasks. | View assigned visits; conduct/submit visits and save drafts are enabled by default. |
+| Visit Schedule | View, schedule, reschedule, and cancel visits | View assigned visits and reschedule by default. Scheduling new visits and canceling visits are off by default; the manager can change these permissions. |
+| Assistance Requests | Review requests, update status, add resolution notes, and record assistance delivery | View requests for assigned cases. Updating request status is off by default and can be enabled by the manager. |
+| Progress Reports | View, print/save as PDF, and export reports | View and export CSV reports by default, limited to assigned cases. The manager can control report viewing and CSV export separately. |
+
+### Field Officer defaults and case assignment
+
+- The demo includes **10 Field Officer accounts**, each assigned **two beneficiaries and two supported businesses**. The assigned Field Officer is shown on the manager's access page and in the relevant case lists.
+- By default, Field Officers can view the listed modules, conduct and submit follow-ups, save drafts, reschedule visits, and view/export reports. Other write actions are off unless enabled by the manager.
+- The **Field Officer Access** page shows each officer's assigned beneficiary/business counts and a separate checkbox for each supported module action. Saving an officer's settings takes effect immediately.
+- Enabling a write action does not remove assignment limits: beneficiary, business, assistance, visit, request, and report operations remain scoped to that officer's assigned cases.
+- Programme Managers bypass Field Officer module restrictions and manage all cases in their current workspace. Programme creation and management remain manager-only.
 
 ---
 
 ## Implemented Pages & Workflows
 
-- **Programme Dashboard (`/dashboard`):** 8 live KPI cards, Livelihood Progress & Customer Growth charts, Welfare Impact summary derived from recorded assessments, **Visits Due This Week**, Outstanding Assistance Requests, Recent Activities, and **Try Month 3 Follow-Up**.
-- **Programmes (`/programmes`, `/programmes/{programme}`):** Full programme management with create/edit/archive, statistics, beneficiary list, supported businesses, and programme progress.
-- **Beneficiaries (`/beneficiaries`, `/beneficiaries/{beneficiary}`):** Full enrollment, editing, archiving, pagination, and an 8-tab profile (Overview, Personal, Programme, Assistance History, Supported Business, Field Follow-Ups, Assistance Requests, Livelihood Progress).
-- **Supported Businesses (`/businesses`, `/businesses/{business}`):** Full registration, editing, archiving, itemized assistance totals, 3-month comparison & welfare impact table, and timeline.
+- **Programme Dashboard (`/dashboard`):** Role- and permission-aware KPI cards, Livelihood Progress & Customer Growth charts, Welfare Impact summary, **Visits Due This Week**, Assistance Requests, Recent Activities, and the demo follow-up exercise.
+- **Programmes (`/programmes`, `/programmes/{programme}`):** Programme Managers create/edit/archive programmes; Field Officers can view programmes for their assigned cases.
+- **Beneficiaries (`/beneficiaries`, `/beneficiaries/{beneficiary}`):** Programme Managers manage enrollment and records. Field Officers see their assigned beneficiaries and receive only the additional write actions enabled by the manager. Profile tabs reflect the officer's module access.
+- **Supported Businesses (`/businesses`, `/businesses/{business}`):** Programme Managers manage business records. Field Officers see assigned businesses and receive only manager-enabled write actions; business profiles include progress and assistance details when those modules are available to the officer.
 - **Field Follow-Ups (`/follow-ups`, `/follow-ups/{id}/conduct`, `/follow-ups/{id}`):** 7-step mobile-first checklist including **Livelihood & Welfare Impact**, live Net Business Income calculation, **Save Draft** / **Continue Draft**, **Fill Sample Answers**, and transactional submission.
 - **Visit Schedule (`/visit-schedule`):** Today, This Week (Mon–Sun), Upcoming, Overdue, Completed, and All Visits tabs in List and Calendar views (fixed demo date `22 December 2026`, `Asia/Karachi`), plus Schedule, Reschedule, and Cancel actions.
 - **Assistance Requests (`/support-requests`):** Review, update status, record mandatory resolution notes, and optionally record assistance delivery without duplicate entries.
