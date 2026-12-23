@@ -60,31 +60,32 @@
             @endif
         </div>
 
-        {{-- Section B: Livelihood Progress Charts --}}
+        {{-- Section B: Livelihood Progress — Full Width below KPI cards --}}
         @if(auth()->user()->canAccessModule('follow_ups'))
-        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-            <div class="xl:col-span-2 bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
-                <div class="mb-4 flex items-center justify-between">
-                    <div>
-                        <h3 class="text-sm font-bold text-[#1A2332]">Livelihood Progress (PKR)</h3>
-                        </div>
-                    <div class="flex items-center gap-3 flex-wrap text-[11px] text-[#9CA3AF]">
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#1A2332;"></span>Revenue</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:#AEB2BC; border-top: 2px dashed #AEB2BC;"></span>Expenses</span>
-                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#D2FF4C; border:1.5px solid #1A2332;"></span>Net Profit</span>
-                    </div>
+        <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+            <div class="mb-4 flex items-center justify-between flex-wrap gap-3">
+                <h3 class="text-sm font-bold text-[#1A2332]">Livelihood Progress (PKR)</h3>
+                <div class="flex items-center gap-3 flex-wrap text-[11px] text-[#9CA3AF]">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#1A2332;"></span>Revenue</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:#AEB2BC; border-top: 2px dashed #AEB2BC;"></span>Expenses</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#D2FF4C; border:1.5px solid #1A2332;"></span>Net Profit</span>
                 </div>
-                <div class="h-72 relative"><canvas id="dashboardPerformanceChart"></canvas></div>
             </div>
+            <div class="h-72 relative"><canvas id="dashboardPerformanceChart"></canvas></div>
+        </div>
+        @endif
 
+        {{-- Section C: Monthly Customers + Welfare Impact side by side --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
+        <div class="grid grid-cols-1 xl:grid-cols-2 gap-6 items-start">
+
+            {{-- Monthly Customers Served --}}
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);"
                  x-data="{
                     selected: 'all',
                     bizData: @js($businessCustomerData),
                     chart: null,
-                    init() {
-                        this.renderChart();
-                    },
+                    init() { this.renderChart(); },
                     renderChart() {
                         const ctx = document.getElementById('dashboardCustomerChart');
                         if (!ctx || !window.Chart) return;
@@ -116,56 +117,51 @@
                  }">
                 <div class="mb-4 flex items-center justify-between gap-3">
                     <h3 class="text-sm font-bold text-[#1A2332]">Monthly Customers Served</h3>
-                    <select
-                        x-model="selected"
-                        @change="renderChart()"
-                        class="text-xs border border-[#E8EAED] rounded-lg px-2.5 py-1.5 text-[#1A2332] bg-[#F0F2F5] focus:outline-none focus:border-[#1A2332] cursor-pointer"
-                    >
+                    <select x-model="selected" @change="renderChart()"
+                        class="text-xs border border-[#E8EAED] rounded-lg px-2.5 py-1.5 text-[#1A2332] bg-[#F0F2F5] focus:outline-none focus:border-[#1A2332] cursor-pointer">
                         @foreach($businessCustomerData as $key => $biz)
                             <option value="{{ $key }}">{{ $biz['name'] }}</option>
                         @endforeach
                     </select>
                 </div>
-                <div class="h-72 relative"><canvas id="dashboardCustomerChart"></canvas></div>
+                <div class="h-64 relative"><canvas id="dashboardCustomerChart"></canvas></div>
             </div>
-        </div>
-        @endif
 
-        {{-- Section C: Welfare Impact (Calculated from Recorded Assessments) --}}
-        @if(auth()->user()->canAccessModule('follow_ups'))
-        <div class="bg-white rounded-2xl border border-[#E8EAED] p-6 ">
-            <div class="pb-3 border-b border-[#E8EAED] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                <div>
-                    <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Welfare Impact Summary</h3>
-                    <p class="text-xs text-[#9CA3AF]">Derived strictly from recorded field officer welfare assessments</p>
-                </div>
-            </div>
-            <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]"><div class="text-[11px] text-[#9CA3AF]">Improved Income</div>
-                    <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['improved_income'] }}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Operating Independently</div>
-                    <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['operating_independently'] }}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Requiring Assistance</div>
-                    <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['requiring_assistance'] }}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Acquired New Skills</div>
-                    <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['gained_skills'] }}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Further Training Needed</div>
-                    <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['requiring_training'] }}</div>
-                </div>
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Operational Difficulties</div>
-                    <div class="mt-1 text-xl font-bold text-[#DC2626]">{{ $welfareImpact['operational_difficulties'] }}</div>
+            {{-- Welfare Impact Summary --}}
+            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+                <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2 mb-4">
+                    <span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>
+                    Welfare Impact Summary
+                </h3>
+                <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    <div class="p-3.5 rounded-xl" style="background:linear-gradient(135deg,#1A2332,#2D3F55);">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest" style="color:rgba(255,255,255,0.45);">Improved Income</div>
+                        <div class="mt-1.5 text-2xl font-extrabold" style="color:#D2FF4C;">{{ $welfareImpact['improved_income'] }}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Independent</div>
+                        <div class="mt-1.5 text-2xl font-extrabold text-[#1A2332]">{{ $welfareImpact['operating_independently'] }}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl" style="background:linear-gradient(135deg,#1A2332,#2D3F55);">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest" style="color:rgba(255,255,255,0.45);">Need Assistance</div>
+                        <div class="mt-1.5 text-2xl font-extrabold" style="color:#D2FF4C;">{{ $welfareImpact['requiring_assistance'] }}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">New Skills</div>
+                        <div class="mt-1.5 text-2xl font-extrabold text-[#1A2332]">{{ $welfareImpact['gained_skills'] }}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl" style="background:linear-gradient(135deg,#1A2332,#2D3F55);">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest" style="color:rgba(255,255,255,0.45);">Need Training</div>
+                        <div class="mt-1.5 text-2xl font-extrabold" style="color:#D2FF4C;">{{ $welfareImpact['requiring_training'] }}</div>
+                    </div>
+                    <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
+                        <div class="text-[10px] font-semibold uppercase tracking-widest text-[#9CA3AF]">Difficulties</div>
+                        <div class="mt-1.5 text-2xl font-extrabold" style="color:#DC2626;">{{ $welfareImpact['operational_difficulties'] }}</div>
+                    </div>
                 </div>
             </div>
         </div>
+
         @endif
 
         {{-- Section D: Visits Due This Week --}}
@@ -223,15 +219,16 @@
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {{-- Section E: Outstanding Assistance --}}
             @if(auth()->user()->canAccessModule('support_requests'))
-            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
+            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 flex flex-col" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+                <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED] shrink-0">
                     <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Outstanding Assistance Requests</h3>
                     <a href="{{ route('support-requests.index') }}" class="text-xs font-semibold text-[#1A2332] hover:underline">View All</a>
                 </div>
                 @if($openSupportRequestsList->isEmpty())
                     <div class="mt-4"><x-empty-state icon="check-circle-2" title="No open assistance requests" description="All recorded assistance requests have been resolved." /></div>
                 @else
-                    <div class="mt-4 space-y-3">
+                    <div class="mt-4 space-y-3 overflow-y-auto pr-1" style="max-height:320px; scrollbar-width:none; -ms-overflow-style:none;">
+                        <style>.assist-scroll::-webkit-scrollbar{display:none;}</style>
                         @foreach($openSupportRequestsList as $req)
                             <a href="{{ route('support-requests.index', ['highlight' => $req->id]) }}" class="block p-3.5 rounded-xl border border-[#E8EAED] hover:bg-[#F0F2F5] transition-colors">
                                 <div class="flex items-center justify-between gap-2">
@@ -248,12 +245,12 @@
 
             {{-- Section F: Recent Activities --}}
             @if(auth()->user()->canAccessModule('follow_ups') || auth()->user()->canAccessModule('assistance'))
-            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
-                <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
+            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 flex flex-col" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+                <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED] shrink-0">
                     <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Recent Activities</h3>
                     <span class="text-xs text-[#9CA3AF]">Live log</span>
                 </div>
-                <div class="mt-4 space-y-4 max-h-80 overflow-y-auto pr-1">
+                <div class="mt-4 space-y-4 overflow-y-auto pr-1" style="max-height:320px; scrollbar-width:none; -ms-overflow-style:none;">
                     @forelse($recentActivities as $activity)
                         <div class="flex items-start gap-3">
                             <div class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:#D2FF4C; outline:2px solid #1A2332; outline-offset:1px;"></div>
