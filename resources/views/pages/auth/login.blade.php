@@ -8,9 +8,7 @@
             <div class="pointer-events-none absolute -bottom-40 -left-32 -z-10 h-[28rem] w-[28rem] rounded-full border-[56px] border-[#D2FF4C]/[0.06]"></div>
 
             <div class="relative z-10 flex items-center gap-3">
-                <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#D2FF4C] shadow-lg shadow-black/15">
-                    <i data-lucide="sprout" class="h-6 w-6 text-[#10110D]"></i>
-                </div>
+                <img src="{{ asset('images/logos/logo-icon.svg') }}" alt="{{ config('demo.organization_name') }}" class="h-11 w-11 rounded-xl shadow-lg shadow-black/15">
                 <div>
                     <div class="text-sm font-semibold tracking-tight sm:text-base">{{ config('demo.organization_name') }}</div>
                     <div class="text-xs text-slate-300">Pakistan · Livelihood Programmes</div>

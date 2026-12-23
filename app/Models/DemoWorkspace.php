@@ -55,5 +55,10 @@ class DemoWorkspace extends Model
     {
         return $this->hasMany(ActivityLog::class);
     }
+
+    public function caseAssignments(): HasMany
+    {
+        return $this->hasMany(CaseAssignment::class);
+    }
 }
 

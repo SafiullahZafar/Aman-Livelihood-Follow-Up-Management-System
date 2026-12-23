@@ -73,7 +73,6 @@ class DashboardController extends Controller
                 $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $user->id))
                     ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $user->id));
             }))
-            ->when($user->isFieldOfficer(), fn ($query) => $query->whereIn('event_type', $user->visibleActivityEventTypes()))
             ->sum('financial_value');
 
         $featuredBusiness = (clone $businessQuery)->orderBy('id')->first();
@@ -132,7 +131,7 @@ class DashboardController extends Controller
             ->when($user->isFieldOfficer(), fn ($query) => $query->where(function ($query) use ($user) {
                 $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $user->id))
                     ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $user->id));
-            }))
+            })->whereIn('event_type', $user->visibleActivityEventTypes()))
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
             ->limit(10)

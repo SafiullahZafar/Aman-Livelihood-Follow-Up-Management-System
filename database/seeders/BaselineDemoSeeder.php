@@ -32,14 +32,20 @@ class BaselineDemoSeeder extends Seeder
             ]
         );
 
-        $officers = collect($officerAccounts)->map(fn (array $officerData): User => User::updateOrCreate(
+        $officers = collect($officerAccounts)->values()->map(fn (array $officerData, int $index): User => User::updateOrCreate(
             ['email' => $officerData['email']],
             [
+                'officer_code' => 'AWO-OFF-' . str_pad((string) ($index + 1), 3, '0', STR_PAD_LEFT),
                 'name' => $officerData['name'],
                 'password' => Hash::make($officerData['password']),
                 'role' => User::ROLE_FIELD_OFFICER,
                 'designation' => $officerData['designation'],
                 'avatar_initials' => $officerData['avatar_initials'],
+                'province' => 'Punjab',
+                'district' => 'Multan',
+                'city' => 'Multan',
+                'joining_date' => '2026-09-01',
+                'is_active' => true,
                 'module_permissions' => User::defaultModulePermissions(),
             ]
         ));

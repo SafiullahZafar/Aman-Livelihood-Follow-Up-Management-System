@@ -291,7 +291,7 @@ class LivelihoodDemoTest extends TestCase
 
         $this->get('/officer-access')
             ->assertOk()
-            ->assertSee('Field Officer Module Access')
+            ->assertSee('Field Officer Management')
             ->assertSee('2 assigned beneficiaries')
             ->assertSee('Sana Iqbal');
 

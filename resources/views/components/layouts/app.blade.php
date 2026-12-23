@@ -9,6 +9,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
     <title>{{ $title }} — {{ $organizationName ?? 'Demo Welfare' }} Livelihood Management</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -57,9 +58,7 @@
             {{-- Organization Brand --}}
             <div class="flex items-center justify-between h-16 px-4 shrink-0" style="border-bottom: 1px solid rgba(0,0,0,0.08);">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
-                    <div class="w-9 h-9 rounded-[10px] flex items-center justify-center shrink-0" style="background: #D2FF4C;">
-                        <i data-lucide="sprout" class="w-5 h-5" style="color: #0D1B26;"></i>
-                    </div>
+                    <img src="{{ asset('images/logos/logo-icon.svg') }}" alt="{{ $shortOrganizationName ?? 'Demo Welfare' }}" class="w-9 h-9 rounded-[10px] shrink-0">
                     <div x-show="!sidebarCollapsed" x-cloak class="min-w-0">
                         <div class="text-sm font-semibold tracking-tight truncate" style="color:#1A2332;">{{ $shortOrganizationName ?? 'Demo Welfare' }}</div>
                         <div class="text-[11px] truncate" style="color: rgba(0,0,0,0.65);">Livelihood Management</div>
@@ -206,10 +205,11 @@
                             <a href="{{ route('officer-access.index') }}"
                                 class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                                 style="{{ request()->routeIs('officer-access.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
-                                title="Field Officer Module Access"
+                                onmouseover="if(this.style.color!='rgb(210, 255, 76)')this.style.background='rgba(0,0,0,0.07)'" onmouseout="if(this.style.color!='rgb(210, 255, 76)')this.style.background='transparent'"
+                                title="Field Officer Management"
                             >
-                                <i data-lucide="shield-check" class="shrink-0" style="width:18px;height:18px;color:#2D3340;"></i>
-                                <span x-show="!sidebarCollapsed" class="truncate">Field Officer Access</span>
+                                <i data-lucide="shield-check" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('officer-access.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
+                                <span x-show="!sidebarCollapsed" class="truncate">Field Officer Management</span>
                             </a>
                         @endif
                         <a href="{{ route('profile.show') }}"

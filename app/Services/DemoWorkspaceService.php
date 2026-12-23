@@ -20,6 +20,7 @@ use Illuminate\Support\Str;
 class DemoWorkspaceService
 {
     public const SESSION_KEY = 'demo_workspace_key';
+    public const ORGANIZATION_WORKSPACE_KEY = 'organization_main';
 
     public static function demoNow(): Carbon
     {
@@ -54,9 +55,25 @@ class DemoWorkspaceService
         $this->ensureBaselineExists();
 
         $session = $request ? $request->session() : session();
+        $isGenericDemo = (bool) $session->get('demo_identity', false);
+
+        if (! $isGenericDemo) {
+            $orgWorkspace = DemoWorkspace::where('workspace_key', self::ORGANIZATION_WORKSPACE_KEY)
+                ->where('is_baseline', false)
+                ->first();
+
+            if (! $orgWorkspace) {
+                $orgWorkspace = $this->createIsolatedWorkspace(self::ORGANIZATION_WORKSPACE_KEY);
+            } else {
+                $orgWorkspace->update(['last_accessed_at' => now()]);
+            }
+
+            return $orgWorkspace;
+        }
+
         $key = $session->get(self::SESSION_KEY);
 
-        if ($key) {
+        if ($key && $key !== self::ORGANIZATION_WORKSPACE_KEY) {
             $workspace = DemoWorkspace::where('workspace_key', $key)
                 ->where('is_baseline', false)
                 ->first();
@@ -96,6 +113,7 @@ class DemoWorkspaceService
         $baseline = $this->ensureBaselineExists();
 
         DB::transaction(function () use ($baseline, $workspace) {
+            $workspace->caseAssignments()->delete();
             $workspace->activityLogs()->delete();
             $workspace->supportRequests()->delete();
             $workspace->followUpVisits()->delete();

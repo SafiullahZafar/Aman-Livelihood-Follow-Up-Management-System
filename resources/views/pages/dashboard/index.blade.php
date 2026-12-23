@@ -114,7 +114,7 @@
                     }
                  }">
                 <div class="mb-4 flex items-center justify-between gap-3">
-                    <h3 class="text-sm font-bold text-[#1A2332]">Customer Growth</h3>
+                    <h3 class="text-sm font-bold text-[#1A2332]">Monthly Customers Served</h3>
                     <select
                         x-model="selected"
                         @change="renderChart()"

@@ -17,12 +17,19 @@ class User extends Authenticatable
     public const ROLE_FIELD_OFFICER = 'field_officer';
 
     protected $fillable = [
+        'officer_code',
         'name',
         'email',
         'password',
         'role',
+        'assigned_programme_id',
         'designation',
         'avatar_initials',
+        'province',
+        'district',
+        'city',
+        'joining_date',
+        'is_active',
         'module_permissions',
     ];
 
@@ -35,6 +42,8 @@ class User extends Authenticatable
     {
         return [
             'email_verified_at' => 'datetime',
+            'joining_date' => 'date',
+            'is_active' => 'boolean',
             'password' => 'hashed',
             'module_permissions' => 'array',
         ];
@@ -143,6 +152,16 @@ class User extends Authenticatable
     public function isFieldOfficer(): bool
     {
         return $this->role === self::ROLE_FIELD_OFFICER;
+    }
+
+    public function isActive(): bool
+    {
+        return (bool) ($this->is_active ?? true);
+    }
+
+    public function assignedProgramme(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Programme::class, 'assigned_programme_id');
     }
 
     public function assignedBeneficiaries(): HasMany

@@ -76,8 +76,8 @@
                 <div class="h-72 relative"><canvas id="businessPerformanceChart"></canvas></div>
             </div>
             <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-5 shadow-2xs">
-                <h3 class="text-sm font-semibold text-[#182230] mb-1">Customer Growth</h3>
-                <p class="text-xs text-[#667085] mb-4">Monthly customer count</p>
+                <h3 class="text-sm font-semibold text-[#182230] mb-1">Monthly Customers Served</h3>
+                <p class="text-xs text-[#667085] mb-4">Customers served per follow-up month</p>
                 <div class="h-72 relative"><canvas id="businessCustomerChart"></canvas></div>
             </div>
         </div>

@@ -122,7 +122,7 @@
                 <div class="h-64 relative"><canvas id="reportFinancialChart"></canvas></div>
             </div>
             <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-5 shadow-2xs">
-                <h3 class="text-sm font-semibold text-[#182230] mb-3">Customer Growth</h3>
+                <h3 class="text-sm font-semibold text-[#182230] mb-3">Monthly Customers Served</h3>
                 <div class="h-64 relative"><canvas id="reportCustomerChart"></canvas></div>
             </div>
         </div>

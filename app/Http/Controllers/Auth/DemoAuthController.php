@@ -33,6 +33,23 @@ class DemoAuthController extends Controller
         ]);
     }
 
+    public function showDemo(Request $request): View|RedirectResponse
+    {
+        if (Auth::check() && $request->session()->get('demo_identity', false)) {
+            return redirect()->route('dashboard');
+        }
+
+        $this->workspaceService->ensureBaselineExists();
+
+        $gatePasswordConfigured = filled(config('demo.access_password'));
+        $gateUnlocked = ! $gatePasswordConfigured || $request->session()->get('demo_gate_unlocked', false);
+
+        return view('pages.auth.demo', [
+            'gatePasswordConfigured' => $gatePasswordConfigured,
+            'gateUnlocked' => $gateUnlocked,
+        ]);
+    }
+
     public function unlockGate(Request $request): RedirectResponse
     {
         $configured = (string) config('demo.access_password');
@@ -49,30 +66,32 @@ class DemoAuthController extends Controller
 
         $request->session()->put('demo_gate_unlocked', true);
 
-        return redirect()->route('login')->with('success', 'Demonstration access unlocked.');
+        return back()->with('success', 'Demonstration access unlocked.');
     }
 
     public function login(Request $request): RedirectResponse
     {
-        if (filled(config('demo.access_password')) && ! $request->session()->get('demo_gate_unlocked', false)) {
-            return back()->withErrors([
-                'email' => 'Please enter the demonstration access password first.',
-            ]);
-        }
-
         $credentials = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
 
+        $candidate = User::where('email', $credentials['email'])->first();
+        if ($candidate && ! $candidate->isActive()) {
+            return back()->withErrors([
+                'email' => 'This officer account is currently inactive. Please contact your Programme Manager.',
+            ])->onlyInput('email');
+        }
+
         if (! Auth::attempt($credentials, $request->boolean('remember'))) {
             return back()->withErrors([
-                'email' => 'The provided credentials do not match our demonstration records.',
+                'email' => 'The provided credentials do not match our records.',
             ])->onlyInput('email');
         }
 
         $request->session()->regenerate();
         $request->session()->forget('demo_identity');
+        $request->session()->forget(DemoWorkspaceService::SESSION_KEY);
         $this->workspaceService->currentWorkspace($request);
 
         return redirect()->intended(route('dashboard'))
@@ -82,7 +101,7 @@ class DemoAuthController extends Controller
     public function quickLogin(Request $request, string $role): RedirectResponse
     {
         if (filled(config('demo.access_password')) && ! $request->session()->get('demo_gate_unlocked', false)) {
-            return redirect()->route('login')->withErrors([
+            return redirect()->route('demo.show')->withErrors([
                 'access_password' => 'Please unlock the demonstration access password first.',
             ]);
         }
@@ -92,7 +111,11 @@ class DemoAuthController extends Controller
         }
 
         $this->workspaceService->ensureBaselineExists();
-        $user = User::where('role', $role)->firstOrFail();
+
+        $user = $role === User::ROLE_FIELD_OFFICER
+            ? (User::where('role', $role)->where('email', config('demo.accounts.field_officer.email'))->first()
+                ?? User::where('role', $role)->where('is_active', true)->orderBy('id')->firstOrFail())
+            : User::where('role', $role)->orderBy('id')->firstOrFail();
 
         Auth::login($user);
         $request->session()->regenerate();
@@ -105,32 +128,39 @@ class DemoAuthController extends Controller
 
     public function switchPerspective(Request $request): RedirectResponse
     {
+        abort_unless($request->session()->get('demo_identity', false), 403, 'Role switching is only available in demonstration sessions.');
+
         $currentUser = $request->user();
         $targetRole = $currentUser->isProgrammeManager()
             ? User::ROLE_FIELD_OFFICER
             : User::ROLE_PROGRAMME_MANAGER;
 
-        $targetUser = User::where('role', $targetRole)->firstOrFail();
+        $targetUser = $targetRole === User::ROLE_FIELD_OFFICER
+            ? (User::where('role', $targetRole)->where('email', config('demo.accounts.field_officer.email'))->first()
+                ?? User::where('role', $targetRole)->where('is_active', true)->orderBy('id')->firstOrFail())
+            : User::where('role', $targetRole)->orderBy('id')->firstOrFail();
+
         $workspaceKey = $request->session()->get(DemoWorkspaceService::SESSION_KEY);
 
         Auth::login($targetUser);
         $request->session()->regenerate();
+        $request->session()->put('demo_identity', true);
         if ($workspaceKey) {
             $request->session()->put(DemoWorkspaceService::SESSION_KEY, $workspaceKey);
         }
 
-        $displayName = $request->session()->get('demo_identity', false) ? 'Demo' : $targetUser->name;
-
-        return back()->with('success', "Switched perspective to {$displayName} ({$targetUser->designation}).");
+        return back()->with('success', "Switched perspective to Demo ({$targetUser->designation}).");
     }
 
     public function logout(Request $request): RedirectResponse
     {
+        $wasDemo = (bool) $request->session()->get('demo_identity', false);
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login')->with('success', 'You have been signed out.');
+        return redirect()->route($wasDemo ? 'demo.show' : 'login')
+            ->with('success', 'You have been signed out.');
     }
 }
-

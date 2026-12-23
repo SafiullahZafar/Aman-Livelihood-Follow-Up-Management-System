@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 44" fill="none">
+  <!-- Compact Emblem -->
+  <rect x="2" y="4" width="36" height="36" rx="10" fill="#1A2332"/>
+  <path d="M20 11C23.5 11 26 14 26 17.5C26 20 24.5 22 22.5 23L20 24.5L17.5 23C15.5 22 14 20 14 17.5C14 14 16.5 11 20 11Z" fill="#D2FF4C"/>
+  <path d="M11 28C13.5 25.5 16.8 25 20 26.5C23.2 25 26.5 25.5 29 28L27 32C24.8 30.2 22.4 29.8 20 31C17.6 29.8 15.2 30.2 13 32L11 28Z" fill="#FFFFFF"/>
+  <!-- Wordmark -->
+  <text x="48" y="21" font-family="Inter, system-ui, sans-serif" font-size="14" font-weight="700" fill="#1A2332">Livelihood</text>
+  <text x="48" y="34" font-family="Inter, system-ui, sans-serif" font-size="10" font-weight="500" fill="#667085">Follow-Up Platform</text>
+</svg>
+

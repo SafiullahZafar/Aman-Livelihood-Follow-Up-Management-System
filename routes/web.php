@@ -23,12 +23,14 @@ Route::get('/', function () {
         : redirect()->route('login');
 });
 
-// Page 01 — Demo & Normal Login
+// Page 01 — Normal Login & Dedicated Public Demo Page
+Route::get('/demo', [DemoAuthController::class, 'showDemo'])->name('demo.show');
+Route::post('/demo-gate', [DemoAuthController::class, 'unlockGate'])->name('demo.gate');
+Route::post('/demo-login/{role}', [DemoAuthController::class, 'quickLogin'])->name('demo.quick-login');
+
 Route::middleware('guest')->group(function () {
     Route::get('/login', [DemoAuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [DemoAuthController::class, 'login'])->name('login.submit');
-    Route::post('/demo-gate', [DemoAuthController::class, 'unlockGate'])->name('demo.gate');
-    Route::post('/demo-login/{role}', [DemoAuthController::class, 'quickLogin'])->name('demo.quick-login');
     Route::get('/forgot-password', [PasswordResetController::class, 'create'])->name('password.request');
     Route::post('/forgot-password', [PasswordResetController::class, 'sendResetLink'])->name('password.email');
     Route::get('/reset-password/{token}', [PasswordResetController::class, 'edit'])->name('password.reset');
@@ -49,6 +51,13 @@ Route::middleware(['auth', 'demo.workspace'])->group(function () {
 
     Route::middleware('role:programme_manager')->group(function () {
         Route::get('/officer-access', [OfficerAccessController::class, 'index'])->name('officer-access.index');
+        Route::get('/officer-access/create', [OfficerAccessController::class, 'create'])->name('officer-access.create');
+        Route::post('/officer-access', [OfficerAccessController::class, 'store'])->name('officer-access.store');
+        Route::post('/officer-access/assign', [OfficerAccessController::class, 'assignBeneficiary'])->name('officer-access.assign');
+        Route::get('/officer-access/{user}', [OfficerAccessController::class, 'show'])->name('officer-access.show');
+        Route::get('/officer-access/{user}/edit', [OfficerAccessController::class, 'edit'])->name('officer-access.edit');
+        Route::put('/officer-access/{user}/profile', [OfficerAccessController::class, 'updateProfile'])->name('officer-access.update-profile');
+        Route::post('/officer-access/{user}/toggle-status', [OfficerAccessController::class, 'toggleStatus'])->name('officer-access.toggle-status');
         Route::put('/officer-access/{user}', [OfficerAccessController::class, 'update'])->name('officer-access.update');
     });
 
