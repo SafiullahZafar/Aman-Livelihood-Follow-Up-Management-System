@@ -19,7 +19,7 @@ class BaselineDemoSeeder extends Seeder
     public function run(): void
     {
         $managerData = config('demo.accounts.programme_manager');
-        $officerData = config('demo.accounts.field_officer');
+        $officerAccounts = config('demo.accounts.field_officers', [config('demo.accounts.field_officer')]);
 
         $manager = User::updateOrCreate(
             ['email' => $managerData['email']],
@@ -32,7 +32,7 @@ class BaselineDemoSeeder extends Seeder
             ]
         );
 
-        $officer = User::updateOrCreate(
+        $officers = collect($officerAccounts)->map(fn (array $officerData): User => User::updateOrCreate(
             ['email' => $officerData['email']],
             [
                 'name' => $officerData['name'],
@@ -40,8 +40,10 @@ class BaselineDemoSeeder extends Seeder
                 'role' => User::ROLE_FIELD_OFFICER,
                 'designation' => $officerData['designation'],
                 'avatar_initials' => $officerData['avatar_initials'],
+                'module_permissions' => User::defaultModulePermissions(),
             ]
-        );
+        ));
+        $officer = $officers->first();
 
         DemoWorkspace::where('workspace_key', 'baseline')->delete();
 
@@ -514,5 +516,7 @@ class BaselineDemoSeeder extends Seeder
                 'occurred_at' => $log['occurred_at'],
             ]);
         }
+
+        app(AdditionalDemoFieldCasesSeeder::class)->seed($workspace, $programme, $officers, $manager);
     }
 }

@@ -33,6 +33,9 @@ class ReportController extends Controller
         $dateTo = $request->get('date_to');
 
         $businessesQuery = $workspace->businesses()->notArchived()->with(['beneficiary.programme', 'programme', 'assignedOfficer']);
+        if ($request->user()->isFieldOfficer()) {
+            $businessesQuery->where('assigned_officer_id', $request->user()->id);
+        }
         if ($programmeId) {
             $businessesQuery->where('programme_id', $programmeId);
         }
@@ -52,6 +55,9 @@ class ReportController extends Controller
             ->notCancelled()
             ->with(['supportRequests', 'assignedOfficer'])
             ->orderBy('follow_up_number');
+        if ($request->user()->isFieldOfficer()) {
+            $visitsQuery->where('assigned_officer_id', $request->user()->id);
+        }
 
         if ($business) {
             $visitsQuery->where('business_id', $business->id);
@@ -122,6 +128,10 @@ class ReportController extends Controller
         $assistanceRecords = $workspace->assistanceRecords()
             ->notArchived()
             ->with(['programme', 'recordedBy'])
+            ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where(function ($query) use ($request) {
+                $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                    ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $request->user()->id));
+            }))
             ->when($business, fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('assistance_date')
             ->get();
@@ -138,16 +148,22 @@ class ReportController extends Controller
 
         $supportRequests = $workspace->supportRequests()
             ->with(['followUpVisit', 'resolvedBy'])
+            ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where(function ($query) use ($request) {
+                $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                    ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $request->user()->id));
+            }))
             ->when($business, fn ($q) => $q->where('business_id', $business->id))
             ->orderBy('request_date')
             ->get();
 
         $pendingVisitsCount = $workspace->followUpVisits()
             ->notCancelled()
+            ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
             ->whereIn('visit_status', [FollowUpVisit::STATUS_SCHEDULED, FollowUpVisit::STATUS_OVERDUE])
             ->count();
 
         $openSupportCount = $workspace->supportRequests()
+            ->when($request->user()->isFieldOfficer(), fn ($query) => $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $request->user()->id)))
             ->whereIn('status', [SupportRequest::STATUS_PENDING, SupportRequest::STATUS_IN_PROGRESS])
             ->count();
 
@@ -162,8 +178,12 @@ class ReportController extends Controller
             'outcomeSummary' => $outcomeSummary,
             'reportReference' => $reportReference,
             'executiveSummary' => [
-                'total_beneficiaries' => $workspace->beneficiaries()->notArchived()->count(),
-                'supported_businesses' => $workspace->businesses()->notArchived()->count(),
+                'total_beneficiaries' => $workspace->beneficiaries()->notArchived()
+                    ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                    ->count(),
+                'supported_businesses' => $workspace->businesses()->notArchived()
+                    ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                    ->count(),
                 'initial_assistance' => $initialAssistanceTotal,
                 'additional_assistance' => $additionalAssistanceTotal,
                 'completed_visits' => $visitCount,
@@ -186,10 +206,18 @@ class ReportController extends Controller
                 'profit' => $completedVisits->map(fn ($v) => (int) $v->monthly_net_profit)->values(),
                 'customers' => $completedVisits->map(fn ($v) => (int) $v->customers_count)->values(),
             ],
-            'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
-            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
-            'businesses' => $workspace->businesses()->notArchived()->orderBy('name')->get(),
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'programmes' => $workspace->programmes()->notArchived()
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->whereHas('beneficiaries', fn ($query) => $query->where('assigned_officer_id', $request->user()->id)))
+                ->orderBy('name')->get(),
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                ->orderBy('name')->get(),
+            'businesses' => $workspace->businesses()->notArchived()
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                ->orderBy('name')->get(),
+            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->whereKey($request->user()->id))
+                ->orderBy('name')->get(),
             'filters' => $request->only(['programme_id', 'beneficiary_id', 'business_id', 'officer_id', 'visit_status', 'date_from', 'date_to']),
         ]);
     }
@@ -205,6 +233,9 @@ class ReportController extends Controller
             ->with(['beneficiary', 'business', 'assignedOfficer'])
             ->where('visit_status', FollowUpVisit::STATUS_COMPLETED)
             ->orderBy('follow_up_number');
+        if ($request->user()->isFieldOfficer()) {
+            $visitsQuery->where('assigned_officer_id', $request->user()->id);
+        }
 
         if ($businessId = $request->get('business_id')) {
             $visitsQuery->where('business_id', $businessId);
@@ -253,7 +284,7 @@ class ReportController extends Controller
                     $this->branding->displayCode($visit->beneficiary->beneficiary_code, $request),
                     $visit->beneficiary->name,
                     $visit->business->name,
-                    $this->branding->isGenericDemo($request) ? 'Demo Field Officer' : $visit->assignedOfficer->name,
+                    $this->branding->isGenericDemo($request) && ! $request->user()->isProgrammeManager() ? 'Demo Field Officer' : $visit->assignedOfficer->name,
                     $visit->customers_count,
                     $visit->monthly_revenue,
                     $visit->monthly_expenses,

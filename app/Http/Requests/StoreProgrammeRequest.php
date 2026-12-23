@@ -8,7 +8,10 @@ class StoreProgrammeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isProgrammeManager();
+        $user = $this->user();
+        $action = $this->isMethod('post') ? 'create' : 'edit';
+
+        return $user?->canAccessModule('programmes', $action) ?? false;
     }
 
     public function rules(): array

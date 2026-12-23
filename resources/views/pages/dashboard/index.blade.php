@@ -17,6 +17,7 @@
                     </select>
                 </form>
 
+                @if(auth()->user()->isProgrammeManager() || $featuredBusiness?->assigned_officer_id === auth()->id())
                 <button
                     type="button"
                     @click="reopenModalOpen = true"
@@ -28,22 +29,38 @@
                     <i data-lucide="play-circle" class="w-4 h-4" style="color:#D2FF4C;"></i>
                     Try Month 3 Follow-Up
                 </button>
+                @endif
             </div>
         </div>
 
         {{-- Section A: Primary Statistics (8 Cards — 4 per row) --}}
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
-            <x-kpi-card title="Active Programmes" :value="$kpis['active_programmes']" description="Running livelihood programmes" icon="layers" accent="graphite" :href="route('programmes.index')" />
-            <x-kpi-card title="Total Beneficiaries" :value="$kpis['total_beneficiaries']" description="Enrolled programme participants" icon="users" accent="green" :href="route('beneficiaries.index')" />
-            <x-kpi-card title="Supported Businesses" :value="$kpis['supported_businesses']" description="Registered micro-enterprises" icon="store" accent="graphite" :href="route('businesses.index')" />
-            <x-kpi-card title="Operational Businesses" :value="$kpis['operational_businesses']" description="Currently active enterprises" icon="check-circle-2" accent="green" :href="route('businesses.index', ['status' => 'Operational'])" />
-            <x-kpi-card title="Total Assistance Provided" :value="'PKR ' . number_format($kpis['total_assistance_provided'])" description="Itemized equipment, supplies &amp; training" icon="hand-helping" accent="navy" :href="route('beneficiaries.index')" />
-            <x-kpi-card title="Completed Follow-Ups" :value="$kpis['completed_follow_ups']" description="Recorded field follow-ups" icon="clipboard-check" accent="green" :href="route('follow-ups.index', ['status' => 'Completed'])" />
-            <x-kpi-card title="Visits Due This Week" :value="$kpis['visits_due_this_week']" description="Scheduled Mon–Sun this week" icon="calendar-clock" accent="blue" :href="route('visit-schedule.index', ['tab' => 'week'])" />
-            <x-kpi-card title="Open Assistance Requests" :value="$kpis['open_support_requests']" description="Pending or in progress" icon="life-buoy" accent="amber" :href="route('support-requests.index', ['status' => 'Pending'])" />
+            @if(auth()->user()->canAccessModule('programmes'))
+                <x-kpi-card title="Active Programmes" :value="$kpis['active_programmes']" description="Running livelihood programmes" icon="layers" accent="graphite" :href="route('programmes.index')" />
+            @endif
+            @if(auth()->user()->canAccessModule('beneficiaries'))
+                <x-kpi-card title="Total Beneficiaries" :value="$kpis['total_beneficiaries']" description="Enrolled programme participants" icon="users" accent="green" :href="route('beneficiaries.index')" />
+            @endif
+            @if(auth()->user()->canAccessModule('businesses'))
+                <x-kpi-card title="Supported Businesses" :value="$kpis['supported_businesses']" description="Registered micro-enterprises" icon="store" accent="graphite" :href="route('businesses.index')" />
+                <x-kpi-card title="Operational Businesses" :value="$kpis['operational_businesses']" description="Currently active enterprises" icon="check-circle-2" accent="green" :href="route('businesses.index', ['status' => 'Operational'])" />
+            @endif
+            @if(auth()->user()->canAccessModule('assistance'))
+                <x-kpi-card title="Total Assistance Provided" :value="'PKR ' . number_format($kpis['total_assistance_provided'])" description="Itemized equipment, supplies &amp; training" icon="hand-helping" accent="navy" :href="route('beneficiaries.index')" />
+            @endif
+            @if(auth()->user()->canAccessModule('follow_ups'))
+                <x-kpi-card title="Completed Follow-Ups" :value="$kpis['completed_follow_ups']" description="Recorded field follow-ups" icon="clipboard-check" accent="green" :href="route('follow-ups.index', ['status' => 'Completed'])" />
+            @endif
+            @if(auth()->user()->canAccessModule('visit_schedule'))
+                <x-kpi-card title="Visits Due This Week" :value="$kpis['visits_due_this_week']" description="Scheduled Mon–Sun this week" icon="calendar-clock" accent="blue" :href="route('visit-schedule.index', ['tab' => 'week'])" />
+            @endif
+            @if(auth()->user()->canAccessModule('support_requests'))
+                <x-kpi-card title="Open Assistance Requests" :value="$kpis['open_support_requests']" description="Pending or in progress" icon="life-buoy" accent="amber" :href="route('support-requests.index', ['status' => 'Pending'])" />
+            @endif
         </div>
 
         {{-- Section B: Livelihood Progress Charts --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
                 <div class="mb-4 flex items-center justify-between">
@@ -111,8 +128,10 @@
                 <div class="h-72 relative"><canvas id="dashboardCustomerChart"></canvas></div>
             </div>
         </div>
+        @endif
 
         {{-- Section C: Welfare Impact (Calculated from Recorded Assessments) --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div class="bg-white rounded-2xl border border-[#E8EAED] p-6 ">
             <div class="pb-3 border-b border-[#E8EAED] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
@@ -146,8 +165,10 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- Section D: Visits Due This Week --}}
+        @if(auth()->user()->canAccessModule('visit_schedule'))
         <div class="bg-white rounded-2xl border border-[#E8EAED]  overflow-hidden">
             <div class="p-5 border-b border-[#E8EAED] flex items-center justify-between">
                 <div>
@@ -177,7 +198,7 @@
                                 <tr class="hover:bg-[#F0F2F5]/60">
                                     <td class="py-3.5 px-4 font-semibold text-[#1A2332]">{{ $visit->beneficiary->name }}</td>
                                     <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $visit->business->name }}</td>
-                                    <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $isGenericDemo ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</td>
+                                    <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</td>
                                     <td class="py-3.5 px-4 text-[#1A2332]">{{ $visit->scheduled_date->format('d M Y') }}</td>
                                     <td class="py-3.5 px-4 text-xs text-[#9CA3AF] max-w-xs truncate">{{ $visit->previous_agreed_action ?? '—' }}</td>
                                     <td class="py-3.5 px-4"><x-status-badge :status="$visit->visit_status" /></td>
@@ -195,10 +216,12 @@
                 </div>
             @endif
         </div>
+        @endif
 
         {{-- Section E & F: Outstanding Assistance & Recent Activities --}}
         <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
             {{-- Section E: Outstanding Assistance --}}
+            @if(auth()->user()->canAccessModule('support_requests'))
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
                 <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
                     <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Outstanding Assistance Requests</h3>
@@ -220,8 +243,10 @@
                     </div>
                 @endif
             </div>
+            @endif
 
             {{-- Section F: Recent Activities --}}
+            @if(auth()->user()->canAccessModule('follow_ups') || auth()->user()->canAccessModule('assistance'))
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
                 <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
                     <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Recent Activities</h3>
@@ -245,6 +270,7 @@
                 </div>
             </div>
         </div>
+        @endif
 
         {{-- Try Month 3 Follow-Up Confirmation Modal --}}
         <x-confirm-modal
@@ -256,6 +282,7 @@
         />
     </div>
 
+    @if(auth()->user()->canAccessModule('follow_ups'))
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -359,4 +386,5 @@
             });
         </script>
     @endpush
+    @endif
 </x-layouts.app>

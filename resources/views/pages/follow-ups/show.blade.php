@@ -41,7 +41,7 @@
                     <div class="flex justify-between"><dt class="text-[#667085]">Scheduled Date</dt><dd>{{ $visit->scheduled_date->format('d M Y') }}</dd></div>
                     <div class="flex justify-between"><dt class="text-[#667085]">Actual Visit Date</dt><dd>{{ $visit->visit_date ? $visit->visit_date->format('d M Y') : 'Pending' }}</dd></div>
                     <div class="flex justify-between"><dt class="text-[#667085]">Visit Type</dt><dd>{{ $visit->visit_type ?? 'N/A' }}</dd></div>
-                    <div class="flex justify-between"><dt class="text-[#667085]">Field Officer</dt><dd>{{ $isGenericDemo ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</dd></div>
+                    <div class="flex justify-between"><dt class="text-[#667085]">Field Officer</dt><dd>{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</dd></div>
                 </dl>
             </div>
 

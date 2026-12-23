@@ -9,6 +9,10 @@ class SupportRequestPolicy
 {
     public function view(User $user, SupportRequest $supportRequest): bool
     {
+        if (! $user->canAccessModule('support_requests', 'view')) {
+            return false;
+        }
+
         if ($user->isProgrammeManager()) {
             return true;
         }
@@ -19,7 +23,9 @@ class SupportRequestPolicy
 
     public function resolve(User $user, SupportRequest $supportRequest): bool
     {
-        return $user->isProgrammeManager();
+        return $user->canAccessModule('support_requests', 'edit')
+            && ($user->isProgrammeManager()
+                || $supportRequest->business?->assigned_officer_id === $user->id);
     }
 }
 

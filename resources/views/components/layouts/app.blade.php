@@ -100,6 +100,7 @@
                         Programme Management
                     </div>
                     <div class="space-y-0.5">
+                        @if(auth()->user()->canAccessModule('programmes'))
                         <a href="{{ route('programmes.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('programmes.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -109,6 +110,8 @@
                             <i data-lucide="layers" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('programmes.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Programmes</span>
                         </a>
+                        @endif
+                        @if(auth()->user()->canAccessModule('beneficiaries'))
                         <a href="{{ route('beneficiaries.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('beneficiaries.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -118,6 +121,8 @@
                             <i data-lucide="users" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('beneficiaries.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Beneficiaries</span>
                         </a>
+                        @endif
+                        @if(auth()->user()->canAccessModule('businesses'))
                         <a href="{{ route('businesses.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('businesses.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -127,6 +132,7 @@
                             <i data-lucide="store" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('businesses.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Supported Businesses</span>
                         </a>
+                        @endif
                     </div>
                 </div>
 
@@ -136,6 +142,7 @@
                         Field Operations
                     </div>
                     <div class="space-y-0.5">
+                        @if(auth()->user()->canAccessModule('follow_ups'))
                         <a href="{{ route('follow-ups.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('follow-ups.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -145,6 +152,8 @@
                             <i data-lucide="clipboard-check" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('follow-ups.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Field Follow-Ups</span>
                         </a>
+                        @endif
+                        @if(auth()->user()->canAccessModule('visit_schedule'))
                         <a href="{{ route('visit-schedule.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('visit-schedule.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -154,6 +163,8 @@
                             <i data-lucide="calendar-days" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('visit-schedule.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Visit Schedule</span>
                         </a>
+                        @endif
+                        @if(auth()->user()->canAccessModule('support_requests'))
                         <a href="{{ route('support-requests.index') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('support-requests.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
@@ -163,11 +174,12 @@
                             <i data-lucide="life-buoy" class="shrink-0" style="width:18px;height:18px;{{ request()->routeIs('support-requests.*') ? 'color:#D2FF4C;' : 'color:#2D3340;' }}"></i>
                             <span x-show="!sidebarCollapsed" class="truncate">Assistance Requests</span>
                         </a>
+                        @endif
                     </div>
                 </div>
 
                 {{-- REPORTING --}}
-                @if(auth()->user()->isProgrammeManager())
+                @if(auth()->user()->canAccessModule('reports'))
                     <div>
                         <div x-show="!sidebarCollapsed" class="px-2 mb-1.5 text-[10px] font-normal uppercase tracking-widest" style="color: rgba(0,0,0,0.65);">
                             Reporting
@@ -190,6 +202,16 @@
                         Account
                     </div>
                     <div class="space-y-0.5">
+                        @if(auth()->user()->isProgrammeManager())
+                            <a href="{{ route('officer-access.index') }}"
+                                class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
+                                style="{{ request()->routeIs('officer-access.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"
+                                title="Field Officer Module Access"
+                            >
+                                <i data-lucide="shield-check" class="shrink-0" style="width:18px;height:18px;color:#2D3340;"></i>
+                                <span x-show="!sidebarCollapsed" class="truncate">Field Officer Access</span>
+                            </a>
+                        @endif
                         <a href="{{ route('profile.show') }}"
                             class="flex items-center gap-3 px-3 py-2.5 rounded-[10px] text-sm font-medium transition-all min-h-[44px]"
                             style="{{ request()->routeIs('profile.*') ? 'background: #1A2332; color: #D2FF4C;' : 'color: #2D3340;' }}"

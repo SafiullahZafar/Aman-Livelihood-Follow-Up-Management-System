@@ -62,9 +62,11 @@ class LivelihoodDemoTest extends TestCase
         $workspaceKey = session(DemoWorkspaceService::SESSION_KEY);
         $workspace = DemoWorkspace::where('workspace_key', $workspaceKey)->firstOrFail();
 
-        // Verify itemized initial assistance (4 items = PKR 50,000)
-        $this->assertEquals(4, $workspace->assistanceRecords()->count());
-        $this->assertEquals(50000, (int) $workspace->assistanceRecords()->sum('financial_value'));
+        // Verify itemized initial assistance for the original baseline case (4 items = PKR 50,000)
+        $baselineBeneficiary = $workspace->beneficiaries()->where('beneficiary_code', 'AWO-BEN-001')->firstOrFail();
+        $baselineAssistance = $workspace->assistanceRecords()->where('beneficiary_id', $baselineBeneficiary->id);
+        $this->assertEquals(4, $baselineAssistance->count());
+        $this->assertEquals(50000, (int) $baselineAssistance->sum('financial_value'));
 
         $manager = User::where('role', User::ROLE_PROGRAMME_MANAGER)->firstOrFail();
         $officer = User::where('role', User::ROLE_FIELD_OFFICER)->firstOrFail();
@@ -194,10 +196,14 @@ class LivelihoodDemoTest extends TestCase
 
         $monthThree = $workspace->followUpVisits()->where('follow_up_number', 3)->firstOrFail();
         $this->assertEquals(FollowUpVisit::STATUS_SCHEDULED, $monthThree->visit_status);
-        $this->assertNull($workspace->followUpVisits()->where('follow_up_number', 4)->first());
+        $this->assertNull($workspace->followUpVisits()
+            ->where('business_id', $monthThree->business_id)
+            ->where('follow_up_number', 4)
+            ->first());
 
         // Cumulative income after reopening Month 3 = PKR 18,000 (5000 + 13000)
         $completedSum = (int) $workspace->followUpVisits()
+            ->where('business_id', $monthThree->business_id)
             ->where('visit_status', FollowUpVisit::STATUS_COMPLETED)
             ->sum('monthly_net_profit');
         $this->assertEquals(18000, $completedSum);
@@ -262,7 +268,7 @@ class LivelihoodDemoTest extends TestCase
         $this->post('/demo/reset')->assertRedirect('/dashboard');
         $restoredMonthThree = $workspace->followUpVisits()->where('follow_up_number', 3)->firstOrFail();
         $this->assertEquals(24000, $restoredMonthThree->monthly_net_profit);
-        $this->assertEquals(4, $workspace->assistanceRecords()->count());
+        $this->assertEquals(23, $workspace->assistanceRecords()->count());
     }
 
     public function test_role_permissions_and_session_isolation(): void
@@ -273,6 +279,80 @@ class LivelihoodDemoTest extends TestCase
         $this->get('/programmes/create')->assertForbidden();
         $this->get('/beneficiaries/create')->assertForbidden();
         $this->get('/businesses/create')->assertForbidden();
+        $this->get('/reports')->assertOk()->assertSee('Programme Impact Report');
+        $this->get('/reports/export-csv')->assertOk();
+    }
+
+    public function test_manager_can_manage_officer_module_access_and_officers_are_scoped_to_assigned_cases(): void
+    {
+        $this->post('/demo-login/programme_manager')->assertRedirect('/dashboard');
+        $workspaceKey = session(DemoWorkspaceService::SESSION_KEY);
+        $workspace = DemoWorkspace::where('workspace_key', $workspaceKey)->firstOrFail();
+
+        $this->get('/officer-access')
+            ->assertOk()
+            ->assertSee('Field Officer Module Access')
+            ->assertSee('2 assigned beneficiaries')
+            ->assertSee('Sana Iqbal');
+
+        $officer = User::where('email', 'sana.iqbal@amanwelfare.org.pk')->firstOrFail();
+        $this->assertSame(2, $workspace->beneficiaries()->where('assigned_officer_id', $officer->id)->count());
+        $assignedBeneficiary = $workspace->beneficiaries()->where('assigned_officer_id', $officer->id)->firstOrFail();
+        $otherOfficer = User::where('email', 'noor.fatima@amanwelfare.org.pk')->firstOrFail();
+        $this->get("/beneficiaries/{$assignedBeneficiary->id}")->assertOk();
+
+        $permissions = User::defaultModulePermissions();
+        $permissions['reports']['view'] = false;
+        $permissions['reports']['export'] = false;
+        $permissions['assistance']['view'] = false;
+        $permissions['assistance']['create'] = true;
+
+        $this->put("/officer-access/{$officer->id}", ['permissions' => $permissions])
+            ->assertRedirect();
+        $this->assertFalse($officer->fresh()->canAccessModule('reports'));
+
+        $this->actingAs($officer->fresh())
+            ->withSession([DemoWorkspaceService::SESSION_KEY => $workspace->workspace_key]);
         $this->get('/reports')->assertForbidden();
+        $this->post('/demo/reopen-month-three')->assertForbidden();
+        $this->get("/beneficiaries/{$assignedBeneficiary->id}")
+            ->assertOk()
+            ->assertDontSee('Detailed Assistance History')
+            ->assertDontSee('Assistance History');
+        $assignedBusiness = $workspace->businesses()->where('assigned_officer_id', $officer->id)->firstOrFail();
+        $this->get("/businesses/{$assignedBusiness->id}")
+            ->assertOk()
+            ->assertDontSee('Assistance History (Itemized)')
+            ->assertDontSee('Initial Assistance Provided');
+        $otherBusiness = $workspace->businesses()->where('assigned_officer_id', $otherOfficer->id)->firstOrFail();
+        $this->post('/assistance', [
+            'beneficiary_id' => $assignedBeneficiary->id,
+            'programme_id' => $assignedBeneficiary->programme_id,
+            'business_id' => $otherBusiness->id,
+            'assistance_type' => 'Equipment',
+            'description' => 'Unauthorized cross-case equipment',
+            'quantity' => 1,
+            'unit_value' => 1000,
+            'assistance_date' => '2026-12-22',
+            'assistance_stage' => 'Additional Assistance',
+            'provided_by' => 'Programme Support Team',
+        ])->assertForbidden();
+
+        $otherBeneficiary = $workspace->beneficiaries()->where('assigned_officer_id', $otherOfficer->id)->firstOrFail();
+        $this->get("/beneficiaries/{$otherBeneficiary->id}")->assertForbidden();
+    }
+
+    public function test_baseline_seeder_creates_twenty_cases_for_ten_field_officers(): void
+    {
+        $workspace = DemoWorkspace::where('workspace_key', 'baseline')->firstOrFail();
+
+        $this->assertSame(10, User::where('role', User::ROLE_FIELD_OFFICER)->count());
+        $this->assertSame(20, $workspace->beneficiaries()->count());
+        $this->assertSame(20, $workspace->businesses()->count());
+
+        foreach (User::where('role', User::ROLE_FIELD_OFFICER)->get() as $officer) {
+            $this->assertSame(2, $workspace->beneficiaries()->where('assigned_officer_id', $officer->id)->count());
+            $this->assertSame(2, $workspace->businesses()->where('assigned_officer_id', $officer->id)->count());
+        }
     }
 }

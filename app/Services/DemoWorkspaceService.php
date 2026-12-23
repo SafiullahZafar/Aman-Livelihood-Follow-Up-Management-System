@@ -26,6 +26,17 @@ class DemoWorkspaceService
         return Carbon::parse(config('demo.fixed_date', '2026-12-22'), 'Asia/Karachi')->startOfDay();
     }
 
+    public static function nextVisitCode(DemoWorkspace $workspace): string
+    {
+        $number = $workspace->followUpVisits()->count() + 1;
+
+        do {
+            $code = 'VIS-' . str_pad((string) $number++, 3, '0', STR_PAD_LEFT);
+        } while ($workspace->followUpVisits()->where('visit_code', $code)->exists());
+
+        return $code;
+    }
+
     public function ensureBaselineExists(): DemoWorkspace
     {
         $baseline = DemoWorkspace::where('is_baseline', true)->first();

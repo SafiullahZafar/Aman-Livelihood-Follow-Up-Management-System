@@ -24,10 +24,12 @@
                         <i data-lucide="clipboard-check" class="w-4 h-4"></i> Record Follow-Up
                     </a>
                 @endif
-                @if(auth()->user()->isProgrammeManager())
+                @if(auth()->user()->canAccessModule('businesses', 'edit'))
                     <a href="{{ route('businesses.edit', $business) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
                         <i data-lucide="pencil" class="w-4 h-4"></i> Edit
                     </a>
+                @endif
+                @if(auth()->user()->canAccessModule('reports'))
                     <a href="{{ route('reports.index', ['business_id' => $business->id]) }}" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
                         <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1A2332]"></i> Impact Report
                     </a>
@@ -44,24 +46,29 @@
                 <div><dt class="text-xs text-[#667085]">Business Category</dt><dd class="mt-0.5 font-medium">{{ $business->category }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">City</dt><dd class="mt-0.5 font-medium">{{ $business->city ?? $business->beneficiary->city }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Starting Date</dt><dd class="mt-0.5 font-medium">{{ $business->starting_date->format('d F Y') }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Initial Assistance Provided</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['initial_assistance']) }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Additional Assistance</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['additional_assistance']) }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo ? 'Demo Field Officer' : $business->assignedOfficer?->name }}</dd></div>
-                @if($business->initial_assistance_summary)
+                @if(auth()->user()->canAccessModule('assistance'))
+                    <div><dt class="text-xs text-[#667085]">Initial Assistance Provided</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['initial_assistance']) }}</dd></div>
+                    <div><dt class="text-xs text-[#667085]">Additional Assistance</dt><dd class="mt-0.5 font-bold text-[#1A2332]">PKR {{ number_format($financials['additional_assistance']) }}</dd></div>
+                @endif
+                <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $business->assignedOfficer?->name }}</dd></div>
+                @if(auth()->user()->canAccessModule('assistance') && $business->initial_assistance_summary)
                     <div class="sm:col-span-4"><dt class="text-xs text-[#667085]">Initial Assistance Summary</dt><dd class="mt-0.5 text-xs text-[#182230]">{{ $business->initial_assistance_summary }}</dd></div>
                 @endif
             </dl>
         </div>
 
         {{-- Section B: Financial Summary --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-kpi-card title="Total Revenue" :value="'PKR ' . number_format($financials['total_revenue'])" description="Cumulative across completed visits" icon="banknote" accent="green" />
             <x-kpi-card title="Total Expenses" :value="'PKR ' . number_format($financials['total_expenses'])" description="Cumulative operating costs" icon="receipt" accent="amber" />
             <x-kpi-card title="Total Net Business Income" :value="'PKR ' . number_format($financials['total_profit'])" description="Cumulative net business income" icon="trending-up" accent="blue" />
             <x-kpi-card title="Latest Monthly Net Business Income" :value="'PKR ' . number_format($financials['latest_profit'])" description="Most recent follow-up month" icon="wallet" accent="green" />
         </div>
+        @endif
 
         {{-- Section C & D: Charts --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
             <div class="xl:col-span-2 bg-white rounded-[12px] border border-[#E4E7EC] p-5 shadow-2xs">
                 <h3 class="text-sm font-semibold text-[#182230] mb-1">Livelihood Progress &mdash; Financial Comparison</h3>
@@ -74,8 +81,10 @@
                 <div class="h-72 relative"><canvas id="businessCustomerChart"></canvas></div>
             </div>
         </div>
+        @endif
 
         {{-- Section E: Monthly Comparison & Welfare Impact Table --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div id="comparison" class="bg-white rounded-[12px] border border-[#E4E7EC] shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-[#E4E7EC]">
                 <h3 class="text-sm font-semibold text-[#182230]">Monthly Comparison &amp; Welfare Impact</h3>
@@ -108,9 +117,12 @@
                 </div>
             @endif
         </div>
+        @endif
 
         {{-- Section F & H: Timeline & Next Agreed Action --}}
+        @if(auth()->user()->canAccessModule('follow_ups') || auth()->user()->canAccessModule('assistance') || auth()->user()->canAccessModule('support_requests'))
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            @if(auth()->user()->canAccessModule('follow_ups') || auth()->user()->canAccessModule('assistance') || auth()->user()->canAccessModule('support_requests'))
             <div class="lg:col-span-2 bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
                 <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Business Development Timeline</h3>
                 <div class="mt-5 relative pl-6 border-l-2 border-[#E4E7EC] space-y-5">
@@ -126,22 +138,29 @@
                     @endforeach
                 </div>
             </div>
+            @endif
 
             <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs h-fit">
                 <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Next Agreed Action</h3>
                 <dl class="mt-4 space-y-4 text-sm">
-                    <div><dt class="text-xs text-[#667085]">Latest Agreed Action</dt><dd class="mt-1 font-medium">{{ $business->next_agreed_action ?? 'Pending next follow-up' }}</dd></div>
-                    <div><dt class="text-xs text-[#667085]">Responsible Person</dt><dd class="mt-1 font-medium">{{ $business->next_action_responsible ?? 'N/A' }}</dd></div>
-                    <div><dt class="text-xs text-[#667085]">Next Visit Date</dt><dd class="mt-1 font-semibold text-[#1A2332]">{{ $business->next_visit_date ? $business->next_visit_date->format('d F Y') : 'Not scheduled' }}</dd></div>
+                    @if(auth()->user()->canAccessModule('follow_ups'))
+                        <div><dt class="text-xs text-[#667085]">Latest Agreed Action</dt><dd class="mt-1 font-medium">{{ $business->next_agreed_action ?? 'Pending next follow-up' }}</dd></div>
+                        <div><dt class="text-xs text-[#667085]">Responsible Person</dt><dd class="mt-1 font-medium">{{ $business->next_action_responsible ?? 'N/A' }}</dd></div>
+                        <div><dt class="text-xs text-[#667085]">Next Visit Date</dt><dd class="mt-1 font-semibold text-[#1A2332]">{{ $business->next_visit_date ? $business->next_visit_date->format('d F Y') : 'Not scheduled' }}</dd></div>
+                    @endif
+                    @if(auth()->user()->canAccessModule('support_requests'))
                     <div>
                         <dt class="text-xs text-[#667085]">Outstanding Assistance Requests</dt>
                         <dd class="mt-1 font-medium">{{ $outstandingSupport->isEmpty() ? 'None — all requests resolved' : $outstandingSupport->pluck('request_type')->implode(', ') }}</dd>
                     </div>
+                    @endif
                 </dl>
             </div>
         </div>
+        @endif
 
         {{-- Section G: Assistance & Support History --}}
+        @if(auth()->user()->canAccessModule('assistance'))
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] shadow-2xs overflow-hidden">
             <div class="p-5 border-b border-[#E4E7EC]"><h3 class="text-sm font-semibold text-[#182230]">Assistance History (Itemized)</h3></div>
             <div class="overflow-x-auto">
@@ -172,9 +191,11 @@
                     </tbody>
                 </table>
             </div>
+            @endif
         </div>
     </div>
 
+    @if(auth()->user()->canAccessModule('follow_ups'))
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -222,4 +243,5 @@
             });
         </script>
     @endpush
+    @endif
 </x-layouts.app>

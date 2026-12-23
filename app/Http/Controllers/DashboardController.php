@@ -32,7 +32,10 @@ class DashboardController extends Controller
             $beneficiaryQuery->where('assigned_officer_id', $user->id);
             $businessQuery->where('assigned_officer_id', $user->id);
             $visitQuery->where('assigned_officer_id', $user->id);
-            $supportQuery->where('requested_by_id', $user->id);
+            $supportQuery->where(function ($query) use ($user) {
+                $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $user->id))
+                    ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $user->id));
+            });
         }
 
         $activeProgrammes = $programmeQuery->count();
@@ -66,6 +69,11 @@ class DashboardController extends Controller
         $totalAssistanceProvided = (int) $workspace->assistanceRecords()
             ->notArchived()
             ->where('is_value_unknown', false)
+            ->when($user->isFieldOfficer(), fn ($query) => $query->where(function ($query) use ($user) {
+                $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $user->id))
+                    ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $user->id));
+            }))
+            ->when($user->isFieldOfficer(), fn ($query) => $query->whereIn('event_type', $user->visibleActivityEventTypes()))
             ->sum('financial_value');
 
         $featuredBusiness = (clone $businessQuery)->orderBy('id')->first();
@@ -121,6 +129,10 @@ class DashboardController extends Controller
 
         $recentActivities = $workspace->activityLogs()
             ->with('actor')
+            ->when($user->isFieldOfficer(), fn ($query) => $query->where(function ($query) use ($user) {
+                $query->whereHas('business', fn ($query) => $query->where('assigned_officer_id', $user->id))
+                    ->orWhereHas('beneficiary', fn ($query) => $query->where('assigned_officer_id', $user->id));
+            }))
             ->orderByDesc('occurred_at')
             ->orderByDesc('id')
             ->limit(10)

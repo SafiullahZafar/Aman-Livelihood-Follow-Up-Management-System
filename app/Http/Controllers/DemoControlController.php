@@ -28,6 +28,13 @@ class DemoControlController extends Controller
     {
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
+        $business = $workspace->businesses()->orderBy('id')->firstOrFail();
+        abort_unless(
+            $request->user()->isProgrammeManager()
+                || $business->assigned_officer_id === $request->user()->id,
+            403
+        );
+
         $this->workspaceService->reopenMonthThree($workspace, $request->user());
 
         $monthThree = $workspace->followUpVisits()

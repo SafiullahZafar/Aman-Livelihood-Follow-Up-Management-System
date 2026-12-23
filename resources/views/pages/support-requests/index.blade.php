@@ -11,7 +11,7 @@
             'problem' => $r->problem_description,
             'assistance' => $r->requested_assistance,
             'priority' => $r->priority,
-            'requested_by' => $isGenericDemo ? 'Demo Field Officer' : $r->requestedBy->name,
+            'requested_by' => $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $r->requestedBy->name,
             'request_date' => $r->request_date->format('d F Y'),
             'status' => $r->status,
             'management_remarks' => $r->management_remarks,
@@ -123,7 +123,7 @@
                                 <td class="py-3.5 px-4">{{ $req->beneficiary->name }}</td>
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $req->business->name }}</td>
                                 <td class="py-3.5 px-4 font-medium">{{ $req->request_type }}</td>
-                                <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo ? 'Demo Field Officer' : $req->requestedBy->name }}</td>
+                                <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $req->requestedBy->name }}</td>
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $req->request_date->format('d M Y') }}</td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->priority" /></td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->status" /></td>
@@ -167,10 +167,10 @@
                             <div x-show="selected.resolution_notes"><div class="text-xs font-semibold text-[#667085]">Resolution Notes</div><p class="mt-1" x-text="selected.resolution_notes"></p></div>
                         </div>
 
-                        @if(auth()->user()->isProgrammeManager())
+                        @if(auth()->user()->canAccessModule('support_requests', 'edit'))
                             <form method="POST" :action="selected.update_url" class="pt-4 border-t border-[#E4E7EC] space-y-4">
                                 @csrf
-                                <div class="text-xs font-bold uppercase tracking-wider">Programme Manager Actions</div>
+                                <div class="text-xs font-bold uppercase tracking-wider">Request Actions</div>
                                 <div>
                                     <label class="block text-xs font-semibold mb-1.5">Current Status *</label>
                                     <select name="status" x-model="newStatus" class="w-full px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]">

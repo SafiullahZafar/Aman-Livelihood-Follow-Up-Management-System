@@ -70,8 +70,6 @@ class BusinessController extends Controller
 
     public function create(Request $request): View
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         $nextNumber = $workspace->businesses()->count() + 1;
@@ -81,9 +79,13 @@ class BusinessController extends Controller
             'business' => null,
             'nextCode' => $nextCode,
             'selectedBeneficiaryId' => $request->get('beneficiary_id'),
-            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                ->orderBy('name')->get(),
             'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'officers' => $request->user()->isProgrammeManager()
+                ? User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get()
+                : collect([$request->user()]),
         ]);
     }
 
@@ -92,6 +94,14 @@ class BusinessController extends Controller
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         $validated = $request->validated();
+        if ($request->user()->isFieldOfficer()) {
+            $beneficiary = $workspace->beneficiaries()
+                ->whereKey($validated['beneficiary_id'])
+                ->where('assigned_officer_id', $request->user()->id)
+                ->firstOrFail();
+            $validated['assigned_officer_id'] = $request->user()->id;
+            $validated['programme_id'] = $beneficiary->programme_id;
+        }
 
         $nextNumber = $workspace->businesses()->count() + 1;
         $code = 'AWO-BUS-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
@@ -129,9 +139,7 @@ class BusinessController extends Controller
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($business->demo_workspace_id === $workspace->id, 404);
 
-        if ($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id) {
-            abort(403);
-        }
+        abort_if($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id, 403);
 
         $business->load([
             'beneficiary.programme',
@@ -140,7 +148,9 @@ class BusinessController extends Controller
             'assistanceRecords' => fn ($q) => $q->notArchived()->with('recordedBy')->orderBy('assistance_date'),
             'followUpVisits' => fn ($q) => $q->notCancelled()->orderBy('follow_up_number'),
             'supportRequests' => fn ($q) => $q->orderBy('request_date'),
-            'activityLogs' => fn ($q) => $q->with('actor')->orderBy('occurred_at'),
+            'activityLogs' => fn ($q) => $q->with('actor')
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->whereIn('event_type', $request->user()->visibleActivityEventTypes()))
+                ->orderBy('occurred_at'),
         ]);
 
         $completedVisits = $business->followUpVisits
@@ -193,19 +203,22 @@ class BusinessController extends Controller
 
     public function edit(Request $request, Business $business): View
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($business->demo_workspace_id === $workspace->id, 404);
+        abort_if($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id, 403);
 
         return view('pages.businesses.form', [
             'business' => $business,
             'nextCode' => $business->business_code,
             'selectedBeneficiaryId' => $business->beneficiary_id,
-            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()
+                ->when($request->user()->isFieldOfficer(), fn ($query) => $query->where('assigned_officer_id', $request->user()->id))
+                ->orderBy('name')->get(),
             'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'officers' => $request->user()->isProgrammeManager()
+                ? User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get()
+                : collect([$request->user()]),
         ]);
     }
 
@@ -216,6 +229,15 @@ class BusinessController extends Controller
         abort_unless($business->demo_workspace_id === $workspace->id, 404);
 
         $validated = $request->validated();
+        abort_if($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id, 403);
+        if ($request->user()->isFieldOfficer()) {
+            $beneficiary = $workspace->beneficiaries()
+                ->whereKey($validated['beneficiary_id'])
+                ->where('assigned_officer_id', $request->user()->id)
+                ->firstOrFail();
+            $validated['assigned_officer_id'] = $request->user()->id;
+            $validated['programme_id'] = $beneficiary->programme_id;
+        }
         $business->update([
             ...$validated,
             'location' => "{$validated['city']}, {$validated['province']}",
@@ -227,11 +249,10 @@ class BusinessController extends Controller
 
     public function archive(Request $request, Business $business): RedirectResponse
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($business->demo_workspace_id === $workspace->id, 404);
+        abort_if($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id, 403);
 
         $business->update(['archived_at' => now()]);
 

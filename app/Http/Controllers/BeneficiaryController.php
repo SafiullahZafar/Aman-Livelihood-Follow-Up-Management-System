@@ -80,8 +80,6 @@ class BeneficiaryController extends Controller
 
     public function create(Request $request): View
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         $nextNumber = $workspace->beneficiaries()->count() + 1;
@@ -91,7 +89,9 @@ class BeneficiaryController extends Controller
             'beneficiary' => null,
             'nextCode' => $nextCode,
             'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'officers' => $request->user()->isProgrammeManager()
+                ? User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get()
+                : collect([$request->user()]),
         ]);
     }
 
@@ -100,6 +100,15 @@ class BeneficiaryController extends Controller
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         $validated = $request->validated();
+        $user = $request->user();
+        if ($user->isFieldOfficer()) {
+            $assignedProgramme = $workspace->programmes()
+                ->whereKey($validated['programme_id'])
+                ->whereHas('beneficiaries', fn ($query) => $query->where('assigned_officer_id', $user->id))
+                ->exists();
+            abort_unless($assignedProgramme, 403);
+            $validated['assigned_officer_id'] = $user->id;
+        }
 
         $nextNumber = $workspace->beneficiaries()->count() + 1;
         $code = 'AWO-BEN-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
@@ -172,17 +181,21 @@ class BeneficiaryController extends Controller
 
     public function edit(Request $request, Beneficiary $beneficiary): View
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($beneficiary->demo_workspace_id === $workspace->id, 404);
+        abort_if(
+            $request->user()->isFieldOfficer() && $beneficiary->assigned_officer_id !== $request->user()->id,
+            403
+        );
 
         return view('pages.beneficiaries.form', [
             'beneficiary' => $beneficiary,
             'nextCode' => $beneficiary->beneficiary_code,
             'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'officers' => $request->user()->isProgrammeManager()
+                ? User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get()
+                : collect([$request->user()]),
         ]);
     }
 
@@ -193,6 +206,13 @@ class BeneficiaryController extends Controller
         abort_unless($beneficiary->demo_workspace_id === $workspace->id, 404);
 
         $validated = $request->validated();
+        abort_if(
+            $request->user()->isFieldOfficer() && $beneficiary->assigned_officer_id !== $request->user()->id,
+            403
+        );
+        if ($request->user()->isFieldOfficer()) {
+            $validated['assigned_officer_id'] = $request->user()->id;
+        }
         $beneficiary->update([
             ...$validated,
             'archived_at' => $validated['status'] === Beneficiary::STATUS_ARCHIVED ? ($beneficiary->archived_at ?? now()) : null,
@@ -204,11 +224,13 @@ class BeneficiaryController extends Controller
 
     public function archive(Request $request, Beneficiary $beneficiary): RedirectResponse
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($beneficiary->demo_workspace_id === $workspace->id, 404);
+        abort_if(
+            $request->user()->isFieldOfficer() && $beneficiary->assigned_officer_id !== $request->user()->id,
+            403
+        );
 
         $beneficiary->update([
             'status' => Beneficiary::STATUS_ARCHIVED,

@@ -87,7 +87,9 @@ class VisitScheduleController extends Controller
             'calendarDays' => $calendarDays,
             'demoDate' => $demoDate,
             'businesses' => $businesses,
-            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)
+                ->when($user->isFieldOfficer(), fn ($query) => $query->whereKey($user->id))
+                ->orderBy('name')->get(),
         ]);
     }
 
@@ -114,6 +116,9 @@ class VisitScheduleController extends Controller
         if ($request->user()->isFieldOfficer() && $business->assigned_officer_id !== $request->user()->id) {
             abort(403);
         }
+        if ($request->user()->isFieldOfficer()) {
+            $validated['assigned_officer_id'] = $request->user()->id;
+        }
 
         $duplicate = $workspace->followUpVisits()
             ->notCancelled()
@@ -127,8 +132,7 @@ class VisitScheduleController extends Controller
             ])->withInput();
         }
 
-        $nextNum = $workspace->followUpVisits()->count() + 1;
-        $code = 'VIS-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
+        $code = DemoWorkspaceService::nextVisitCode($workspace);
 
         $visit = FollowUpVisit::create([
             'demo_workspace_id' => $workspace->id,
@@ -204,7 +208,7 @@ class VisitScheduleController extends Controller
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($followUpVisit->demo_workspace_id === $workspace->id, 404);
-        $this->authorize('reschedule', $followUpVisit);
+        $this->authorize('cancel', $followUpVisit);
 
         if ($followUpVisit->isCompleted()) {
             return back()->with('error', 'Completed visits cannot be cancelled.');

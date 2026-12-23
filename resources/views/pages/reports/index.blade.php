@@ -14,9 +14,11 @@
                 <button type="button" onclick="window.print()" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                     <i data-lucide="printer" class="w-4 h-4"></i> Print / Save PDF
                 </button>
+                @if(auth()->user()->canAccessModule('reports', 'export'))
                 <a href="{{ route('reports.export-csv', request()->query()) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
                     <i data-lucide="download" class="w-4 h-4 text-[#1A2332]"></i> Export CSV
                 </a>
+                @endif
             </div>
         </div>
 
@@ -48,7 +50,7 @@
                     <label class="block text-[11px] font-semibold uppercase text-[#667085] mb-1">Field Officer</label>
                     <select name="officer_id" class="w-full px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]">
                         <option value="">All Officers</option>
-                        @foreach($officers as $off)<option value="{{ $off->id }}" {{ (string) ($filters['officer_id'] ?? '') === (string) $off->id ? 'selected' : '' }}>{{ $isGenericDemo ? 'Demo Field Officer' : $off->name }}</option>@endforeach
+                        @foreach($officers as $off)<option value="{{ $off->id }}" {{ (string) ($filters['officer_id'] ?? '') === (string) $off->id ? 'selected' : '' }}>{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $off->name }}</option>@endforeach
                     </select>
                 </div>
                 <div>

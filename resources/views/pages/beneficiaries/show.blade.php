@@ -37,13 +37,17 @@
             </div>
 
             <div class="flex flex-wrap items-center gap-2">
-                @if(auth()->user()->isProgrammeManager())
+                @if(auth()->user()->canAccessModule('beneficiaries', 'edit'))
                     <a href="{{ route('beneficiaries.edit', $beneficiary) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
                         <i data-lucide="pencil" class="w-4 h-4"></i> Edit Beneficiary
                     </a>
+                @endif
+                @if(auth()->user()->canAccessModule('assistance', 'create'))
                     <button type="button" @click="astModal = true" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-slate-800 text-white text-xs font-semibold min-h-[44px]">
                         <i data-lucide="hand-helping" class="w-4 h-4"></i> Record Assistance
                     </button>
+                @endif
+                @if(auth()->user()->canAccessModule('businesses', 'create'))
                     @if(!$business)
                         <a href="{{ route('businesses.create', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                             <i data-lucide="store" class="w-4 h-4"></i> Add Supported Business
@@ -51,15 +55,15 @@
                     @endif
                 @endif
 
-                @if($business)
+                @if($business && auth()->user()->canAccessModule('businesses'))
                     <a href="{{ route('businesses.show', $business) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                         <i data-lucide="store" class="w-4 h-4"></i> View Business
                     </a>
-                    @if(auth()->user()->isProgrammeManager())
-                        <a href="{{ route('reports.index', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
-                            <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1A2332]"></i> View Impact Report
-                        </a>
-                    @endif
+                @endif
+                @if(auth()->user()->canAccessModule('reports'))
+                    <a href="{{ route('reports.index', ['beneficiary_id' => $beneficiary->id]) }}" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] text-xs font-semibold text-[#182230] min-h-[44px]">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-[#1A2332]"></i> View Impact Report
+                    </a>
                 @endif
             </div>
         </div>
@@ -67,16 +71,29 @@
         {{-- Organized Navigation Tabs --}}
         <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-2 shadow-2xs overflow-x-auto">
             <div class="flex gap-1.5 min-w-max">
-                @foreach([
-                    'overview' => 'Overview',
-                    'personal' => 'Personal Information',
-                    'programme' => 'Programme Information',
-                    'assistance' => 'Assistance History',
-                    'business' => 'Supported Business',
-                    'followups' => 'Field Follow-Ups',
-                    'requests' => 'Assistance Requests',
-                    'progress' => 'Livelihood Progress',
-                ] as $key => $label)
+                @php
+                    $profileTabs = [
+                        'overview' => 'Overview',
+                        'personal' => 'Personal Information',
+                    ];
+                    if (auth()->user()->canAccessModule('programmes')) {
+                        $profileTabs['programme'] = 'Programme Information';
+                    }
+                    if (auth()->user()->canAccessModule('assistance')) {
+                        $profileTabs['assistance'] = 'Assistance History';
+                    }
+                    if (auth()->user()->canAccessModule('businesses')) {
+                        $profileTabs['business'] = 'Supported Business';
+                    }
+                    if (auth()->user()->canAccessModule('follow_ups')) {
+                        $profileTabs['followups'] = 'Field Follow-Ups';
+                        $profileTabs['progress'] = 'Livelihood Progress';
+                    }
+                    if (auth()->user()->canAccessModule('support_requests')) {
+                        $profileTabs['requests'] = 'Assistance Requests';
+                    }
+                @endphp
+                @foreach($profileTabs as $key => $label)
                     <button
                         type="button"
                         @click="tab = '{{ $key }}'"
@@ -92,10 +109,16 @@
         {{-- TAB 1: Overview --}}
         <div x-show="tab === 'overview'" class="space-y-6">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                <x-kpi-card title="Total Initial Assistance" :value="'PKR ' . number_format($totalInitialAssistance)" icon="hand-helping" accent="green" />
-                <x-kpi-card title="Additional Assistance" :value="'PKR ' . number_format($totalAdditionalAssistance)" icon="plus-circle" accent="blue" />
-                <x-kpi-card title="Completed Follow-Ups" :value="$completedVisits->count()" icon="clipboard-check" accent="green" />
-                <x-kpi-card title="Latest Net Business Income" :value="'PKR ' . number_format($business?->latest_monthly_profit ?? 0)" icon="trending-up" accent="navy" />
+                @if(auth()->user()->canAccessModule('assistance'))
+                    <x-kpi-card title="Total Initial Assistance" :value="'PKR ' . number_format($totalInitialAssistance)" icon="hand-helping" accent="green" />
+                    <x-kpi-card title="Additional Assistance" :value="'PKR ' . number_format($totalAdditionalAssistance)" icon="plus-circle" accent="blue" />
+                @endif
+                @if(auth()->user()->canAccessModule('follow_ups'))
+                    <x-kpi-card title="Completed Follow-Ups" :value="$completedVisits->count()" icon="clipboard-check" accent="green" />
+                @endif
+                @if(auth()->user()->canAccessModule('businesses'))
+                    <x-kpi-card title="Latest Net Business Income" :value="'PKR ' . number_format($business?->latest_monthly_profit ?? 0)" icon="trending-up" accent="navy" />
+                @endif
             </div>
 
             <div class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
@@ -125,18 +148,21 @@
         </div>
 
         {{-- TAB 3: Programme Information --}}
+        @if(auth()->user()->canAccessModule('programmes'))
         <div x-show="tab === 'programme'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Programme Enrollment</h3>
             <dl class="mt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-sm">
                 <div><dt class="text-xs text-[#667085]">Assigned Programme</dt><dd class="mt-0.5 font-semibold"><a href="{{ route('programmes.show', $beneficiary->programme) }}" class="text-[#1A2332] hover:underline">{{ $beneficiary->programme->name }}</a></dd></div>
                 <div><dt class="text-xs text-[#667085]">Enrollment Date</dt><dd class="mt-0.5 font-medium">{{ ($beneficiary->enrollment_date ?? $beneficiary->registration_date)->format('d F Y') }}</dd></div>
-                <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo ? 'Demo Field Officer' : $beneficiary->assignedOfficer?->name }}</dd></div>
+                <div><dt class="text-xs text-[#667085]">Assigned Field Officer</dt><dd class="mt-0.5 font-medium">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $beneficiary->assignedOfficer?->name }}</dd></div>
                 <div><dt class="text-xs text-[#667085]">Beneficiary Status</dt><dd class="mt-1"><x-status-badge :status="$beneficiary->status" /></dd></div>
                 <div class="sm:col-span-4"><dt class="text-xs text-[#667085]">Assistance Required</dt><dd class="mt-0.5 text-[#182230]">{{ $beneficiary->assistance_required ?? '—' }}</dd></div>
             </dl>
         </div>
+        @endif
 
         {{-- TAB 4: Assistance History --}}
+        @if(auth()->user()->canAccessModule('assistance'))
         <div x-show="tab === 'assistance'" x-cloak class="space-y-4">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <x-kpi-card title="Total Initial Assistance" :value="'PKR ' . number_format($totalInitialAssistance)" icon="hand-helping" accent="green" />
@@ -147,7 +173,7 @@
             <div class="bg-white rounded-[12px] border border-[#E4E7EC] shadow-2xs overflow-hidden">
                 <div class="p-5 border-b border-[#E4E7EC] flex items-center justify-between">
                     <h3 class="text-sm font-semibold text-[#182230]">Detailed Assistance History</h3>
-                    @if(auth()->user()->isProgrammeManager())
+                    @if(auth()->user()->canAccessModule('assistance', 'create'))
                         <button type="button" @click="astModal = true" class="px-3 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold">Add Assistance</button>
                     @endif
                 </div>
@@ -165,7 +191,7 @@
                                     <th class="py-3 px-4">Estimated Value</th>
                                     <th class="py-3 px-4">Stage</th>
                                     <th class="py-3 px-4">Recorded By</th>
-                                    @if(auth()->user()->isProgrammeManager())
+                                    @if(auth()->user()->canAccessModule('assistance', 'delete'))
                                         <th class="py-3 px-4 text-right">Actions</th>
                                     @endif
                                 </tr>
@@ -180,7 +206,7 @@
                                         <td class="py-3 px-4 font-semibold text-[#1A2332]">{{ $ast->formatted_value }}</td>
                                         <td class="py-3 px-4"><x-status-badge :status="$ast->assistance_stage" /></td>
                                         <td class="py-3 px-4 text-[#667085]">{{ $isGenericDemo ? 'Demo Manager' : ($ast->recordedBy?->name ?? 'System') }}</td>
-                                        @if(auth()->user()->isProgrammeManager())
+                                        @if(auth()->user()->canAccessModule('assistance', 'delete'))
                                             <td class="py-3 px-4 text-right">
                                                 <form method="POST" action="{{ route('assistance.archive', $ast) }}" onsubmit="return confirm('Archive this assistance record?');">
                                                     @csrf
@@ -196,8 +222,10 @@
                 @endif
             </div>
         </div>
+        @endif
 
         {{-- TAB 5: Supported Business --}}
+        @if(auth()->user()->canAccessModule('businesses'))
         <div x-show="tab === 'business'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             @if($business)
                 <div class="flex items-center justify-between pb-3 border-b border-[#E4E7EC]">
@@ -214,8 +242,10 @@
                 <x-empty-state icon="store" title="No supported business linked" description="Register a supported business for this beneficiary to begin tracking monthly progress." />
             @endif
         </div>
+        @endif
 
         {{-- TAB 6: Field Follow-Ups --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div x-show="tab === 'followups'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-4 border-b border-[#E4E7EC]">Field Follow-Up Timeline</h3>
             <div class="mt-5 relative pl-6 border-l-2 border-[#E4E7EC] space-y-5">
@@ -239,8 +269,10 @@
                 @endforelse
             </div>
         </div>
+        @endif
 
         {{-- TAB 7: Assistance Requests --}}
+        @if(auth()->user()->canAccessModule('support_requests'))
         <div x-show="tab === 'requests'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Assistance Requests</h3>
             @if($requests->isEmpty())
@@ -262,8 +294,10 @@
                 </div>
             @endif
         </div>
+        @endif
 
         {{-- TAB 8: Livelihood Progress & Welfare Impact --}}
+        @if(auth()->user()->canAccessModule('follow_ups'))
         <div x-show="tab === 'progress'" x-cloak class="bg-white rounded-[12px] border border-[#E4E7EC] p-6 shadow-2xs">
             <h3 class="text-sm font-semibold text-[#182230] pb-3 border-b border-[#E4E7EC]">Livelihood &amp; Welfare Impact History</h3>
             @if($completedVisits->isEmpty())
@@ -297,11 +331,12 @@
                         </tbody>
                     </table>
                 </div>
+                @endif
             @endif
         </div>
 
         {{-- Record Assistance Modal --}}
-        @if(auth()->user()->isProgrammeManager())
+        @if(auth()->user()->canAccessModule('assistance', 'create'))
             <div x-show="astModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
                 <div @click.outside="astModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
                     <h3 class="text-base font-bold text-[#182230]">Record Livelihood Assistance</h3>

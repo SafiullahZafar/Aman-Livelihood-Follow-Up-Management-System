@@ -151,7 +151,7 @@ class FollowUpVisitController extends Controller
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($followUpVisit->demo_workspace_id === $workspace->id, 404);
 
-        if ($followUpVisit->isCompleted() || ! $request->user()->can('conduct', $followUpVisit)) {
+        if ($followUpVisit->isCompleted() || ! $request->user()->can('saveDraft', $followUpVisit)) {
             return response()->json(['message' => 'Cannot save draft for this visit.'], 403);
         }
 
@@ -318,7 +318,7 @@ class FollowUpVisitController extends Controller
                 ->first();
 
             if (! $existingNext) {
-                $nextCode = 'VIS-' . str_pad((string) ($workspace->followUpVisits()->count() + 1), 3, '0', STR_PAD_LEFT);
+                $nextCode = DemoWorkspaceService::nextVisitCode($workspace);
                 $nextVisit = FollowUpVisit::create([
                     'demo_workspace_id' => $workspace->id,
                     'business_id' => $business->id,

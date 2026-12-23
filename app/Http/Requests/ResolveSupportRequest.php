@@ -9,6 +9,7 @@ class ResolveSupportRequest extends FormRequest
     public function authorize(): bool
     {
         $supportRequest = $this->route('supportRequest');
+
         return $supportRequest && $this->user()?->can('resolve', $supportRequest);
     }
 

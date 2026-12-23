@@ -9,7 +9,10 @@ class StoreBusinessRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isProgrammeManager();
+        $user = $this->user();
+        $action = $this->isMethod('post') ? 'create' : 'edit';
+
+        return $user?->canAccessModule('businesses', $action) ?? false;
     }
 
     public function rules(): array

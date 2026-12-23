@@ -44,6 +44,28 @@ return [
             'designation' => 'Field Officer',
             'avatar_initials' => 'AK',
         ],
+        'field_officers' => array_map(
+            static fn (array $account): array => [
+                'name' => $account[0],
+                'email' => $account[1] . '@amanwelfare.org.pk',
+                'password' => 'Demo@2026',
+                'role' => 'field_officer',
+                'designation' => 'Field Officer',
+                'avatar_initials' => $account[2],
+            ],
+            [
+                ['Ayesha Khan', 'ayesha.khan', 'AK'],
+                ['Sana Iqbal', 'sana.iqbal', 'SI'],
+                ['Noor Fatima', 'noor.fatima', 'NF'],
+                ['Maryam Ali', 'maryam.ali', 'MA'],
+                ['Hina Shah', 'hina.shah', 'HS'],
+                ['Rabia Yousaf', 'rabia.yousaf', 'RY'],
+                ['Zainab Raza', 'zainab.raza', 'ZR'],
+                ['Mehwish Akhtar', 'mehwish.akhtar', 'MA'],
+                ['Nadia Bibi', 'nadia.bibi', 'NB'],
+                ['Saira Malik', 'saira.malik', 'SM'],
+            ],
+        ),
     ],
 ];
 

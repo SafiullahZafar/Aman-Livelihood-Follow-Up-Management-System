@@ -64,14 +64,30 @@ The application intentionally supports two distinct login experiences via `App\S
 | Role | Email | Password |
 | :--- | :--- | :--- |
 | **Programme Manager** | `ahmed.raza@amanwelfare.org.pk` | `Demo@2026` |
-| **Field Officer** | `ayesha.khan@amanwelfare.org.pk` | `Demo@2026` |
+| **Field Officers (10 accounts)** | See the Field Officer account list below | `Demo@2026` |
+
+Field Officer demo accounts:
+
+| Name | Email |
+| :--- | :--- |
+| Ayesha Khan | `ayesha.khan@amanwelfare.org.pk` |
+| Sana Iqbal | `sana.iqbal@amanwelfare.org.pk` |
+| Noor Fatima | `noor.fatima@amanwelfare.org.pk` |
+| Maryam Ali | `maryam.ali@amanwelfare.org.pk` |
+| Hina Shah | `hina.shah@amanwelfare.org.pk` |
+| Rabia Yousaf | `rabia.yousaf@amanwelfare.org.pk` |
+| Zainab Raza | `zainab.raza@amanwelfare.org.pk` |
+| Mehwish Akhtar | `mehwish.akhtar@amanwelfare.org.pk` |
+| Nadia Bibi | `nadia.bibi@amanwelfare.org.pk` |
+| Saira Malik | `saira.malik@amanwelfare.org.pk` |
 
 ---
 
 ## User Permissions
 
-- **Programme Manager:** Full access to Programmes (create, edit, archive), Beneficiaries (enroll, edit, archive), Supported Businesses (register, edit, archive), Itemized Assistance History, Field Follow-Ups (view), Visit Schedule, Assistance Requests (review, mark in progress, resolve, record delivery), and Programme Impact Reports (view, print/PDF, CSV export).
-- **Field Officer:** Scoped to assigned beneficiaries and supported businesses; can view assigned programmes, conduct scheduled Field Follow-Ups, save/continue drafts, schedule/reschedule/cancel authorized visits, and submit Assistance Requests. Blocked by middleware and policies from modifying programmes, resolving assistance requests, or accessing restricted management reports.
+- **Programme Manager:** Full access to all existing modules and actions. The **Field Officer Access** page (`/officer-access`) lists all ten officers, the number of beneficiaries and businesses assigned to each, and a per-officer module/action permission matrix.
+- **Field Officers:** Each officer is assigned two beneficiary/business cases. Access to view, create, edit, archive, visit scheduling, support-request status changes, and report export is controlled per officer by the Programme Manager. New officers default to viewing existing modules, conducting visits and saving drafts, rescheduling visits, and viewing/exporting progress reports; creating or archiving records and canceling visits are off by default. Routes, ownership checks, and report queries enforce the selected access and assigned-case scope.
+- **Progress reports:** Available to Field Officers by default and limited to their assigned beneficiaries and businesses. The Programme Manager can turn report viewing and CSV export on or off separately for each officer.
 
 ---
 
@@ -91,6 +107,7 @@ The application intentionally supports two distinct login experiences via `App\S
 ## Fictional Demonstration Data & Financial Rules
 
 - **Initial Assistance (PKR 50,000 itemized):** Sewing Machine (PKR 35,000), Basic Tailoring Equipment (PKR 5,000), Initial Fabric & Materials (PKR 7,000), Introductory Business Training (PKR 3,000). Unknown values display as `"Value not recorded"` instead of `0`.
+- **Expanded field dataset:** 20 fictional beneficiary/business cases are distributed evenly across the 10 Field Officer accounts (two cases each), with follow-up histories, monthly progress values, assistance records, scheduled visits, and assistance requests. The manager can identify assignment ownership on the Field Officer Access, Beneficiaries, and Supported Businesses pages.
 - **3-Month Financial Progression:**
   - Month 1: 8 customers | Revenue PKR 12,000 | Expenses PKR 7,000 | Net Business Income PKR 5,000
   - Month 2: 17 customers | Revenue PKR 25,000 | Expenses PKR 12,000 | Net Business Income PKR 13,000

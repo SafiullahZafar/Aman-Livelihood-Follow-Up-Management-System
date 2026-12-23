@@ -23,6 +23,23 @@ class AssistanceRecordController extends Controller
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         $validated = $request->validated();
+        if ($request->user()->isFieldOfficer()) {
+            $beneficiary = Beneficiary::where('demo_workspace_id', $workspace->id)
+                ->whereKey($validated['beneficiary_id'])
+                ->where('assigned_officer_id', $request->user()->id)
+                ->firstOrFail();
+            if (! empty($validated['business_id'])) {
+                abort_unless(
+                    Business::where('demo_workspace_id', $workspace->id)
+                        ->whereKey($validated['business_id'])
+                        ->where('assigned_officer_id', $request->user()->id)
+                        ->where('beneficiary_id', $beneficiary->id)
+                        ->exists(),
+                    403
+                );
+            }
+            $validated['programme_id'] = $beneficiary->programme_id;
+        }
 
         $isUnknown = (bool) ($validated['is_value_unknown'] ?? false) || ! isset($validated['unit_value']);
         $quantity = (int) $validated['quantity'];
@@ -82,8 +99,34 @@ class AssistanceRecordController extends Controller
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($assistanceRecord->demo_workspace_id === $workspace->id, 404);
+        abort_if(
+            $request->user()->isFieldOfficer()
+                && (
+                    $assistanceRecord->beneficiary?->assigned_officer_id !== $request->user()->id
+                    || ($assistanceRecord->business_id !== null
+                        && $assistanceRecord->business?->assigned_officer_id !== $request->user()->id)
+                ),
+            403
+        );
 
         $validated = $request->validated();
+        if ($request->user()->isFieldOfficer()) {
+            $beneficiary = $workspace->beneficiaries()
+                ->whereKey($validated['beneficiary_id'])
+                ->where('assigned_officer_id', $request->user()->id)
+                ->firstOrFail();
+            if (! empty($validated['business_id'])) {
+                abort_unless(
+                    $workspace->businesses()
+                        ->whereKey($validated['business_id'])
+                        ->where('assigned_officer_id', $request->user()->id)
+                        ->where('beneficiary_id', $beneficiary->id)
+                        ->exists(),
+                    403
+                );
+            }
+            $validated['programme_id'] = $beneficiary->programme_id;
+        }
         $isUnknown = (bool) ($validated['is_value_unknown'] ?? false) || ! isset($validated['unit_value']);
         $quantity = (int) $validated['quantity'];
         $unitValue = $isUnknown ? null : (int) $validated['unit_value'];
@@ -114,11 +157,18 @@ class AssistanceRecordController extends Controller
 
     public function archive(Request $request, AssistanceRecord $assistanceRecord): RedirectResponse
     {
-        abort_unless($request->user()->isProgrammeManager(), 403);
-
         /** @var DemoWorkspace $workspace */
         $workspace = $request->attributes->get('demoWorkspace');
         abort_unless($assistanceRecord->demo_workspace_id === $workspace->id, 404);
+        abort_if(
+            $request->user()->isFieldOfficer()
+                && (
+                    $assistanceRecord->beneficiary?->assigned_officer_id !== $request->user()->id
+                    || ($assistanceRecord->business_id !== null
+                        && $assistanceRecord->business?->assigned_officer_id !== $request->user()->id)
+                ),
+            403
+        );
 
         $assistanceRecord->update(['archived_at' => now()]);
 

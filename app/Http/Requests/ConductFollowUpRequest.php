@@ -9,6 +9,7 @@ class ConductFollowUpRequest extends FormRequest
     public function authorize(): bool
     {
         $visit = $this->route('followUpVisit');
+
         return $visit && $this->user()?->can('conduct', $visit);
     }
 

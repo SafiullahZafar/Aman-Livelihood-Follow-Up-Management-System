@@ -6,7 +6,7 @@
                 <h2 class="text-xl font-bold text-[#182230]">Supported Businesses</h2>
                 <p class="mt-1 text-sm text-[#667085]">Monitor micro-enterprises established through welfare livelihood programmes.</p>
             </div>
-            @if(auth()->user()->isProgrammeManager())
+            @if(auth()->user()->canAccessModule('businesses', 'create'))
                 <a href="{{ route('businesses.create') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
                     <i data-lucide="plus" class="w-4 h-4"></i>
                     Add Supported Business
@@ -74,6 +74,7 @@
                             <th class="py-3 px-4">Business ID</th>
                             <th class="py-3 px-4">Business Name</th>
                             <th class="py-3 px-4">Beneficiary</th>
+                            <th class="py-3 px-4">Assigned Field Officer</th>
                             <th class="py-3 px-4">Business Category</th>
                             <th class="py-3 px-4">Initial Assistance Provided</th>
                             <th class="py-3 px-4">Starting Date</th>
@@ -89,6 +90,7 @@
                                 <td class="py-3.5 px-4 font-semibold text-[#182230]">{{ $branding->displayCode($business->business_code) }}</td>
                                 <td class="py-3.5 px-4 font-semibold text-[#182230]">{{ $business->name }}</td>
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $business->beneficiary->name }}</td>
+                                <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $business->assignedOfficer?->name }}</td>
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $business->category }}</td>
                                 <td class="py-3.5 px-4 text-[#182230]">PKR {{ number_format($business->initial_assistance_value) }}</td>
                                 <td class="py-3.5 px-4 text-[#667085]">{{ $business->starting_date->format('d M Y') }}</td>
@@ -97,8 +99,10 @@
                                 <td class="py-3.5 px-4"><x-status-badge :status="$business->progress_status" /></td>
                                 <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
                                     <a href="{{ route('businesses.show', $business) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold hover:bg-[#0D1420]">View</a>
-                                    @if(auth()->user()->isProgrammeManager())
+                                    @if(auth()->user()->canAccessModule('businesses', 'edit'))
                                         <a href="{{ route('businesses.edit', $business) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9]">Edit</a>
+                                    @endif
+                                    @if(auth()->user()->canAccessModule('businesses', 'delete'))
                                         <button type="button" @click="archiveUrl = '{{ route('businesses.archive', $business) }}'; archiveName = @js($business->name); archiveModal = true" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-red-200 text-xs font-semibold text-[#DC2626] hover:bg-red-50">Archive</button>
                                     @endif
                                 </td>
@@ -116,6 +120,7 @@
                                 <div class="text-xs font-semibold text-[#1A2332]">{{ $branding->displayCode($business->business_code) }}</div>
                                 <div class="text-base font-bold text-[#182230]">{{ $business->name }}</div>
                                 <div class="text-xs text-[#667085]">{{ $business->beneficiary->name }} &bull; {{ $business->category }}</div>
+                                <div class="text-xs text-[#667085]">Field Officer: {{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $business->assignedOfficer?->name }}</div>
                             </div>
                             <x-status-badge :status="$business->progress_status" />
                         </div>

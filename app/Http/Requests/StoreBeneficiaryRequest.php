@@ -9,7 +9,10 @@ class StoreBeneficiaryRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return (bool) $this->user()?->isProgrammeManager();
+        $user = $this->user();
+        $action = $this->isMethod('post') ? 'create' : 'edit';
+
+        return $user?->canAccessModule('beneficiaries', $action) ?? false;
     }
 
     public function rules(): array

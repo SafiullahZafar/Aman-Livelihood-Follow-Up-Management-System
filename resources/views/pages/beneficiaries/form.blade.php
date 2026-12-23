@@ -101,7 +101,7 @@
                         <select name="assigned_officer_id" required class="w-full px-3.5 py-2.5 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]">
                             @foreach($officers as $off)
                                 <option value="{{ $off->id }}" {{ (string) old('assigned_officer_id', $beneficiary?->assigned_officer_id) === (string) $off->id ? 'selected' : '' }}>
-                                    {{ $isGenericDemo ? 'Demo Field Officer' : $off->name }}
+                                    {{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $off->name }}
                                 </option>
                             @endforeach
                         </select>

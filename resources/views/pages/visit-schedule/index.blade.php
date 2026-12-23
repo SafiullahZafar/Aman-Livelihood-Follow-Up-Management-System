@@ -32,9 +32,11 @@
                 <p class="mt-1 text-sm text-[#667085]">Fixed demonstration date: {{ $demoDate->format('d F Y') }} (Asia/Karachi)</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button type="button" @click="scheduleModal = true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
-                    <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Visit
-                </button>
+                @if(auth()->user()->canAccessModule('visit_schedule', 'create'))
+                    <button type="button" @click="scheduleModal = true" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-[10px] bg-[#1A2332] hover:bg-[#0D1420] text-white text-xs font-semibold min-h-[44px]">
+                        <i data-lucide="calendar-plus" class="w-4 h-4"></i> Schedule Visit
+                    </button>
+                @endif
                 <div class="inline-flex rounded-[10px] border border-[#E4E7EC] bg-white p-1">
                     <a href="{{ route('visit-schedule.index', ['view' => 'list', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}" class="px-3.5 py-2 rounded-[8px] text-xs font-semibold min-h-[40px] inline-flex items-center gap-1.5 {{ $viewMode === 'list' ? 'bg-[#1A2332] text-white' : 'text-[#667085] hover:text-[#182230]' }}">
                         <i data-lucide="list" class="w-4 h-4"></i> List View
@@ -127,7 +129,7 @@
                                     <td class="py-3.5 px-4 font-semibold text-[#182230]">{{ $visit->scheduled_date->format('d M Y') }}</td>
                                     <td class="py-3.5 px-4 text-[#182230]">{{ $visit->beneficiary->name }}</td>
                                     <td class="py-3.5 px-4 text-[#667085]">{{ $visit->business->name }}</td>
-                                    <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</td>
+                                    <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</td>
                                     <td class="py-3.5 px-4 text-[#182230]">Month {{ $visit->follow_up_number }} ({{ $visit->visit_code }})</td>
                                     <td class="py-3.5 px-4"><x-status-badge :status="$visit->visit_status" /></td>
                                     <td class="py-3.5 px-4 text-[#667085]">{{ $visit->purpose }}</td>
@@ -139,6 +141,8 @@
                                         @endcan
                                         @can('reschedule', $visit)
                                             <button type="button" @click="openReschedule('{{ route('visit-schedule.reschedule', $visit) }}', '{{ $visit->scheduled_date->format('Y-m-d') }}', @js($visit->purpose), '{{ $visit->visit_code }}')" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9]">Reschedule</button>
+                                        @endcan
+                                        @can('cancel', $visit)
                                             <button type="button" @click="openCancel('{{ route('visit-schedule.cancel', $visit) }}', '{{ $visit->visit_code }}')" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-red-200 text-xs font-semibold text-[#DC2626] hover:bg-red-50">Cancel</button>
                                         @endcan
                                         <a href="{{ route('follow-ups.show', $visit) }}" class="inline-flex items-center px-2.5 py-1.5 rounded-[8px] border border-[#E4E7EC] text-xs font-semibold text-[#182230] hover:bg-[#F5F7F9]">
@@ -154,6 +158,7 @@
         @endif
 
         {{-- Schedule Visit Modal --}}
+        @if(auth()->user()->canAccessModule('visit_schedule', 'create'))
         <div x-show="scheduleModal" x-cloak class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A2332]/50">
             <div @click.outside="scheduleModal = false" class="bg-white rounded-[14px] border border-[#E4E7EC] shadow-xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6">
                 <h3 class="text-base font-bold text-[#182230]">Schedule Field Follow-Up</h3>
@@ -172,10 +177,11 @@
                             <label class="block text-xs font-semibold mb-1">Assigned Field Officer *</label>
                             <select name="assigned_officer_id" required class="w-full px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]">
                                 @foreach($officers as $off)
-                                    <option value="{{ $off->id }}">{{ $isGenericDemo ? 'Demo Field Officer' : $off->name }}</option>
+                                    <option value="{{ $off->id }}">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $off->name }}</option>
                                 @endforeach
                             </select>
                         </div>
+                        @endif
                         <div>
                             <label class="block text-xs font-semibold mb-1">Visit Number (Month #) *</label>
                             <input type="number" min="1" name="follow_up_number" value="5" required class="w-full px-3 py-2 rounded-[10px] border border-[#E4E7EC] text-sm min-h-[44px]">

@@ -224,7 +224,7 @@
                     <div><span class="text-[#667085]">Beneficiary:</span> <strong>{{ $visit->beneficiary->name }}</strong></div>
                     <div><span class="text-[#667085]">Supported Business:</span> <strong>{{ $visit->business->name }}</strong></div>
                     <div><span class="text-[#667085]">Follow-Up Number:</span> <strong>Month {{ $visit->follow_up_number }}</strong></div>
-                    <div><span class="text-[#667085]">Assigned Field Officer:</span> <strong>{{ $isGenericDemo ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</strong></div>
+                    <div><span class="text-[#667085]">Assigned Field Officer:</span> <strong>{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $visit->assignedOfficer->name }}</strong></div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
