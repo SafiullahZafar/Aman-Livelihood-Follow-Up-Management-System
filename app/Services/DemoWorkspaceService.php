@@ -23,7 +23,7 @@ class DemoWorkspaceService
 
     public static function demoNow(): Carbon
     {
-        return Carbon::parse(config('demo.fixed_date', '2026-12-22'))->startOfDay();
+        return Carbon::parse(config('demo.fixed_date', '2026-12-22'), 'Asia/Karachi')->startOfDay();
     }
 
     public function ensureBaselineExists(): DemoWorkspace
@@ -101,7 +101,7 @@ class DemoWorkspaceService
     public function reopenMonthThree(DemoWorkspace $workspace, ?User $actor = null): void
     {
         DB::transaction(function () use ($workspace, $actor) {
-            $business = $workspace->businesses()->firstOrFail();
+            $business = $workspace->businesses()->orderBy('id')->firstOrFail();
 
             $monthThree = $workspace->followUpVisits()
                 ->where('business_id', $business->id)
@@ -113,7 +113,6 @@ class DemoWorkspaceService
                 ->where('follow_up_number', 2)
                 ->first();
 
-            // Remove dependent Month 4+ visits and any support requests linked to Month 3+
             $dependentVisits = $workspace->followUpVisits()
                 ->where('business_id', $business->id)
                 ->where('follow_up_number', '>=', 4)
@@ -128,7 +127,6 @@ class DemoWorkspaceService
             $workspace->supportRequests()->where('follow_up_visit_id', $monthThree->id)->delete();
             $workspace->activityLogs()->where('follow_up_visit_id', $monthThree->id)->delete();
 
-            // Reopen Month 3 as a scheduled visit on the fixed demo date (22 Dec 2026)
             $monthThree->update([
                 'scheduled_date' => '2026-12-22',
                 'visit_date' => null,
@@ -157,6 +155,17 @@ class DemoWorkspaceService
                 'support_type' => null,
                 'support_description' => null,
                 'support_priority' => null,
+                'welfare_independent_income' => null,
+                'welfare_household_contribution' => null,
+                'welfare_financial_situation' => null,
+                'welfare_additional_assistance' => null,
+                'welfare_new_skills' => null,
+                'welfare_independent_management' => null,
+                'welfare_equipment_effective' => null,
+                'welfare_training_required' => null,
+                'welfare_difficulties' => null,
+                'welfare_assessment_notes' => null,
+                'welfare_recommended_assistance' => null,
                 'overall_business_status' => null,
                 'officer_observations' => null,
                 'beneficiary_feedback' => null,
@@ -167,6 +176,7 @@ class DemoWorkspaceService
                 'is_draft' => false,
                 'draft_payload' => null,
                 'submitted_at' => null,
+                'cancelled_at' => null,
             ]);
 
             $this->recalculateBusinessFromVisits($business);
@@ -195,12 +205,25 @@ class DemoWorkspaceService
         $latestCompleted = $completedVisits->last();
         $nextScheduled = $business->followUpVisits()
             ->whereIn('visit_status', [FollowUpVisit::STATUS_SCHEDULED, FollowUpVisit::STATUS_OVERDUE])
+            ->whereNull('cancelled_at')
             ->orderBy('scheduled_date')
             ->first();
 
+        $initialAssistanceTotal = (int) $business->assistanceRecords()
+            ->notArchived()
+            ->where('assistance_stage', AssistanceRecord::STAGE_INITIAL)
+            ->where('is_value_unknown', false)
+            ->sum('financial_value');
+
         if ($latestCompleted) {
+            $operationalStatus = $latestCompleted->is_operational === 'Temporarily Closed'
+                ? 'Temporarily Closed'
+                : ($latestCompleted->is_operational === 'No' ? 'Temporarily Closed' : 'Operational');
+
             $business->update([
-                'operational_status' => $latestCompleted->overall_business_status ?? $business->operational_status,
+                'initial_assistance_value' => $initialAssistanceTotal ?: $business->initial_assistance_value,
+                'operational_status' => $operationalStatus,
+                'progress_status' => $latestCompleted->overall_business_status ?? $business->progress_status,
                 'latest_monthly_revenue' => (int) ($latestCompleted->monthly_revenue ?? 0),
                 'latest_monthly_expenses' => (int) ($latestCompleted->monthly_expenses ?? 0),
                 'latest_monthly_profit' => (int) ($latestCompleted->monthly_net_profit ?? 0),
@@ -211,7 +234,9 @@ class DemoWorkspaceService
             ]);
         } else {
             $business->update([
-                'operational_status' => 'Needs Support',
+                'initial_assistance_value' => $initialAssistanceTotal ?: $business->initial_assistance_value,
+                'operational_status' => 'Operational',
+                'progress_status' => 'Under Assessment',
                 'latest_monthly_revenue' => 0,
                 'latest_monthly_expenses' => 0,
                 'latest_monthly_profit' => 0,
@@ -231,8 +256,18 @@ class DemoWorkspaceService
                 'demo_workspace_id' => $target->id,
                 'code' => $programme->code,
                 'name' => $programme->name,
+                'category' => $programme->category,
                 'description' => $programme->description,
+                'objectives' => $programme->objectives,
+                'target_beneficiaries' => $programme->target_beneficiaries,
+                'province' => $programme->province,
+                'district' => $programme->district,
+                'city' => $programme->city,
+                'starting_date' => $programme->starting_date,
+                'expected_ending_date' => $programme->expected_ending_date,
+                'assigned_manager_id' => $programme->assigned_manager_id,
                 'status' => $programme->status,
+                'archived_at' => $programme->archived_at,
             ]);
             $programmeMap[$programme->id] = $copy->id;
         }
@@ -246,12 +281,22 @@ class DemoWorkspaceService
                 'beneficiary_code' => $beneficiary->beneficiary_code,
                 'name' => $beneficiary->name,
                 'gender' => $beneficiary->gender,
+                'age_group' => $beneficiary->age_group,
                 'city' => $beneficiary->city,
                 'district' => $beneficiary->district,
                 'province' => $beneficiary->province,
                 'existing_skills' => $beneficiary->existing_skills,
+                'employment_status' => $beneficiary->employment_status,
+                'previous_occupation' => $beneficiary->previous_occupation,
+                'previous_monthly_income' => $beneficiary->previous_monthly_income,
+                'assistance_required' => $beneficiary->assistance_required,
+                'livelihood_objectives' => $beneficiary->livelihood_objectives,
                 'registration_date' => $beneficiary->registration_date,
+                'enrollment_date' => $beneficiary->enrollment_date,
                 'status' => $beneficiary->status,
+                'general_remarks' => $beneficiary->general_remarks,
+                'relevant_support_needs' => $beneficiary->relevant_support_needs,
+                'archived_at' => $beneficiary->archived_at,
             ]);
             $beneficiaryMap[$beneficiary->id] = $copy->id;
         }
@@ -261,14 +306,21 @@ class DemoWorkspaceService
             $copy = Business::create([
                 'demo_workspace_id' => $target->id,
                 'beneficiary_id' => $beneficiaryMap[$business->beneficiary_id],
+                'programme_id' => $business->programme_id ? ($programmeMap[$business->programme_id] ?? null) : null,
                 'assigned_officer_id' => $business->assigned_officer_id,
                 'business_code' => $business->business_code,
                 'name' => $business->name,
                 'category' => $business->category,
+                'description' => $business->description,
                 'location' => $business->location,
+                'province' => $business->province,
+                'district' => $business->district,
+                'city' => $business->city,
                 'starting_date' => $business->starting_date,
                 'initial_assistance_value' => $business->initial_assistance_value,
+                'initial_assistance_summary' => $business->initial_assistance_summary,
                 'operational_status' => $business->operational_status,
+                'progress_status' => $business->progress_status,
                 'latest_monthly_revenue' => $business->latest_monthly_revenue,
                 'latest_monthly_expenses' => $business->latest_monthly_expenses,
                 'latest_monthly_profit' => $business->latest_monthly_profit,
@@ -276,22 +328,37 @@ class DemoWorkspaceService
                 'next_agreed_action' => $business->next_agreed_action,
                 'next_action_responsible' => $business->next_action_responsible,
                 'next_visit_date' => $business->next_visit_date,
+                'remarks' => $business->remarks,
+                'archived_at' => $business->archived_at,
             ]);
             $businessMap[$business->id] = $copy->id;
         }
 
+        $assistanceMap = [];
         foreach ($baseline->assistanceRecords()->get() as $record) {
-            AssistanceRecord::create([
+            $copy = AssistanceRecord::create([
                 'demo_workspace_id' => $target->id,
-                'business_id' => $businessMap[$record->business_id],
+                'beneficiary_id' => $record->beneficiary_id ? ($beneficiaryMap[$record->beneficiary_id] ?? null) : null,
+                'business_id' => $record->business_id ? ($businessMap[$record->business_id] ?? null) : null,
                 'programme_id' => $programmeMap[$record->programme_id],
+                'assistance_code' => $record->assistance_code,
                 'assistance_type' => $record->assistance_type,
-                'assistance_date' => $record->assistance_date,
+                'description' => $record->description,
+                'quantity' => $record->quantity,
+                'unit_value' => $record->unit_value,
                 'financial_value' => $record->financial_value,
+                'assistance_date' => $record->assistance_date,
+                'assistance_stage' => $record->assistance_stage,
+                'provided_by' => $record->provided_by,
+                'recorded_by_id' => $record->recorded_by_id,
                 'equipment_provided' => $record->equipment_provided,
                 'training_provided' => $record->training_provided,
                 'purpose' => $record->purpose,
+                'remarks' => $record->remarks,
+                'is_value_unknown' => $record->is_value_unknown,
+                'archived_at' => $record->archived_at,
             ]);
+            $assistanceMap[$record->id] = $copy->id;
         }
 
         $visitMap = [];
@@ -308,6 +375,7 @@ class DemoWorkspaceService
                 'visit_status' => $visit->visit_status,
                 'visit_type' => $visit->visit_type,
                 'purpose' => $visit->purpose,
+                'additional_instructions' => $visit->additional_instructions,
                 'previous_agreed_action' => $visit->previous_agreed_action,
                 'previous_action_completed' => $visit->previous_action_completed,
                 'previous_action_remarks' => $visit->previous_action_remarks,
@@ -330,6 +398,17 @@ class DemoWorkspaceService
                 'support_type' => $visit->support_type,
                 'support_description' => $visit->support_description,
                 'support_priority' => $visit->support_priority,
+                'welfare_independent_income' => $visit->welfare_independent_income,
+                'welfare_household_contribution' => $visit->welfare_household_contribution,
+                'welfare_financial_situation' => $visit->welfare_financial_situation,
+                'welfare_additional_assistance' => $visit->welfare_additional_assistance,
+                'welfare_new_skills' => $visit->welfare_new_skills,
+                'welfare_independent_management' => $visit->welfare_independent_management,
+                'welfare_equipment_effective' => $visit->welfare_equipment_effective,
+                'welfare_training_required' => $visit->welfare_training_required,
+                'welfare_difficulties' => $visit->welfare_difficulties,
+                'welfare_assessment_notes' => $visit->welfare_assessment_notes,
+                'welfare_recommended_assistance' => $visit->welfare_recommended_assistance,
                 'overall_business_status' => $visit->overall_business_status,
                 'officer_observations' => $visit->officer_observations,
                 'beneficiary_feedback' => $visit->beneficiary_feedback,
@@ -340,6 +419,7 @@ class DemoWorkspaceService
                 'is_draft' => $visit->is_draft,
                 'draft_payload' => $visit->draft_payload,
                 'submitted_at' => $visit->submitted_at,
+                'cancelled_at' => $visit->cancelled_at,
             ]);
             $visitMap[$visit->id] = $copy->id;
         }
@@ -363,6 +443,7 @@ class DemoWorkspaceService
                 'resolution_notes' => $req->resolution_notes,
                 'resolution_date' => $req->resolution_date,
                 'resolved_by_id' => $req->resolved_by_id,
+                'assistance_record_id' => $req->assistance_record_id ? ($assistanceMap[$req->assistance_record_id] ?? null) : null,
             ]);
             $supportMap[$req->id] = $copy->id;
         }
@@ -376,11 +457,10 @@ class DemoWorkspaceService
                 'support_request_id' => $log->support_request_id ? ($supportMap[$log->support_request_id] ?? null) : null,
                 'actor_id' => $log->actor_id,
                 'event_type' => $log->event_type,
-                'title' => $log->title,
-                'description' => $log->description,
-                'occurred_at' => $log->occurred_at,
+                'title' => $log['title'],
+                'description' => $log['description'],
+                'occurred_at' => $log['occurred_at'],
             ]);
         }
     }
 }
-

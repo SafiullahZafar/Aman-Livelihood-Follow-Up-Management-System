@@ -28,6 +28,7 @@ class SupportRequest extends Model
         'resolution_notes',
         'resolution_date',
         'resolved_by_id',
+        'assistance_record_id',
     ];
 
     protected function casts(): array
@@ -67,5 +68,9 @@ class SupportRequest extends Model
     {
         return $this->belongsTo(User::class, 'resolved_by_id');
     }
-}
 
+    public function assistanceRecord(): BelongsTo
+    {
+        return $this->belongsTo(AssistanceRecord::class);
+    }
+}

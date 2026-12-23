@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use App\Models\FollowUpVisit;
 use App\Models\SupportRequest;
+use App\Services\BrandingService;
 use App\Services\DemoWorkspaceService;
 use Closure;
 use Illuminate\Http\Request;
@@ -12,8 +13,10 @@ use Symfony\Component\HttpFoundation\Response;
 
 class EnsureDemoWorkspace
 {
-    public function __construct(private readonly DemoWorkspaceService $workspaceService)
-    {
+    public function __construct(
+        private readonly DemoWorkspaceService $workspaceService,
+        private readonly BrandingService $brandingService,
+    ) {
     }
 
     public function handle(Request $request, Closure $next): Response
@@ -22,17 +25,21 @@ class EnsureDemoWorkspace
         $request->attributes->set('demoWorkspace', $workspace);
 
         $demoDate = DemoWorkspaceService::demoNow();
+        $user = $request->user();
 
         // Generate real notifications from actual demonstration records
         $notifications = collect();
 
-        $openSupport = $workspace->supportRequests()
+        $openSupportQuery = $workspace->supportRequests()
             ->with(['business', 'beneficiary'])
             ->whereIn('status', [SupportRequest::STATUS_PENDING, SupportRequest::STATUS_IN_PROGRESS])
-            ->orderByDesc('request_date')
-            ->get();
+            ->orderByDesc('request_date');
 
-        foreach ($openSupport as $req) {
+        if ($user && $user->isFieldOfficer()) {
+            $openSupportQuery->where('requested_by_id', $user->id);
+        }
+
+        foreach ($openSupportQuery->get() as $req) {
             $notifications->push([
                 'type' => 'support',
                 'title' => "{$req->request_code}: {$req->request_type} ({$req->priority})",
@@ -43,13 +50,17 @@ class EnsureDemoWorkspace
             ]);
         }
 
-        $upcomingVisits = $workspace->followUpVisits()
+        $upcomingVisitsQuery = $workspace->followUpVisits()
             ->with(['business', 'beneficiary'])
+            ->notCancelled()
             ->whereIn('visit_status', [FollowUpVisit::STATUS_SCHEDULED, FollowUpVisit::STATUS_OVERDUE])
-            ->orderBy('scheduled_date')
-            ->get();
+            ->orderBy('scheduled_date');
 
-        foreach ($upcomingVisits as $visit) {
+        if ($user && $user->isFieldOfficer()) {
+            $upcomingVisitsQuery->where('assigned_officer_id', $user->id);
+        }
+
+        foreach ($upcomingVisitsQuery->get() as $visit) {
             $isOverdue = $visit->visit_status === FollowUpVisit::STATUS_OVERDUE
                 || $visit->scheduled_date->lt($demoDate);
 
@@ -66,15 +77,14 @@ class EnsureDemoWorkspace
         View::share('demoWorkspace', $workspace);
         View::share('demoDate', $demoDate);
         View::share('demoNotifications', $notifications);
-        $isDemoIdentity = $request->session()->get('demo_identity', false);
-        View::share(
-            'organizationName',
-            $isDemoIdentity ? config('demo.demo_organization_name') : config('demo.organization_name')
-        );
-        View::share('currentUserName', $isDemoIdentity ? 'Demo' : $request->user()->name);
-        View::share('currentUserInitials', $isDemoIdentity ? 'DM' : $request->user()->avatar_initials);
+        View::share('branding', $this->brandingService);
+        View::share('isGenericDemo', $this->brandingService->isGenericDemo($request));
+        View::share('organizationName', $this->brandingService->organizationName($request));
+        View::share('shortOrganizationName', $this->brandingService->shortOrganizationName($request));
+        View::share('currentUserName', $this->brandingService->userName($user, $request));
+        View::share('currentUserInitials', $this->brandingService->userInitials($user, $request));
+        View::share('currentUserEmail', $this->brandingService->userEmail($user, $request));
 
         return $next($request);
     }
 }
-

@@ -43,7 +43,6 @@ class BaselineDemoSeeder extends Seeder
             ]
         );
 
-        // Remove and recreate immutable baseline workspace cleanly
         DemoWorkspace::where('workspace_key', 'baseline')->delete();
 
         $workspace = DemoWorkspace::create([
@@ -56,8 +55,16 @@ class BaselineDemoSeeder extends Seeder
             'demo_workspace_id' => $workspace->id,
             'code' => 'AWO-PRG-001',
             'name' => "Women's Sustainable Livelihood Programme",
+            'category' => "Women's Livelihood",
             'description' => 'Empowering deserving women through equipment, seed support, and structured business follow-ups to achieve sustainable household income.',
-            'status' => 'Active',
+            'objectives' => 'Support deserving women to launch and sustain independent micro-enterprises through seed equipment, training, and structured follow-up.',
+            'target_beneficiaries' => 'Deserving women with foundational vocational skills in Southern Punjab',
+            'province' => 'Punjab',
+            'district' => 'Multan',
+            'city' => 'Multan',
+            'starting_date' => '2026-09-01',
+            'assigned_manager_id' => $manager->id,
+            'status' => Programme::STATUS_ACTIVE,
         ]);
 
         $beneficiary = Beneficiary::create([
@@ -67,25 +74,41 @@ class BaselineDemoSeeder extends Seeder
             'beneficiary_code' => 'AWO-BEN-001',
             'name' => 'Fatima Bibi',
             'gender' => 'Female',
+            'age_group' => '26–35 Years',
             'city' => 'Multan',
             'district' => 'Multan',
             'province' => 'Punjab',
             'existing_skills' => 'Tailoring',
+            'employment_status' => 'Self-Employed (Programme Supported)',
+            'previous_occupation' => 'Occasional Home Stitching',
+            'previous_monthly_income' => 3000,
+            'assistance_required' => 'Sewing machine, tailoring equipment, initial fabric supplies, and introductory business training',
+            'livelihood_objectives' => 'Establish a steady home-based tailoring service to support household expenses.',
             'registration_date' => '2026-09-20',
-            'status' => 'Active',
+            'enrollment_date' => '2026-09-20',
+            'status' => Beneficiary::STATUS_ACTIVE,
+            'general_remarks' => 'Fictional demonstration beneficiary enrolled in the Women\'s Sustainable Livelihood Programme.',
+            'relevant_support_needs' => 'Pricing guidance and bulk thread/lining replenishment as order volume grows.',
         ]);
 
         $business = Business::create([
             'demo_workspace_id' => $workspace->id,
             'beneficiary_id' => $beneficiary->id,
+            'programme_id' => $programme->id,
             'assigned_officer_id' => $officer->id,
             'business_code' => 'AWO-BUS-001',
             'name' => 'Fatima Home Tailoring',
             'category' => 'Home-Based Tailoring',
+            'description' => 'Home-based ladies tailoring and stitching enterprise serving local neighbourhood customers.',
             'location' => 'Multan, Punjab',
+            'province' => 'Punjab',
+            'district' => 'Multan',
+            'city' => 'Multan',
             'starting_date' => '2026-09-24',
             'initial_assistance_value' => 50000,
-            'operational_status' => 'Stable',
+            'initial_assistance_summary' => 'Sewing Machine (PKR 35,000), Basic Tailoring Equipment (PKR 5,000), Initial Fabric & Materials (PKR 7,000), Introductory Business Training (PKR 3,000)',
+            'operational_status' => 'Operational',
+            'progress_status' => 'Stable',
             'latest_monthly_revenue' => 42000,
             'latest_monthly_expenses' => 18000,
             'latest_monthly_profit' => 24000,
@@ -95,17 +118,77 @@ class BaselineDemoSeeder extends Seeder
             'next_visit_date' => '2027-01-22',
         ]);
 
-        AssistanceRecord::create([
-            'demo_workspace_id' => $workspace->id,
-            'business_id' => $business->id,
-            'programme_id' => $programme->id,
-            'assistance_type' => 'Equipment, Supplies & Introductory Training',
-            'assistance_date' => '2026-09-24',
-            'financial_value' => 50000,
-            'equipment_provided' => 'Sewing Machine, Basic Tailoring Equipment',
-            'training_provided' => 'Introductory Business Training',
-            'purpose' => 'Establish an independent home-based tailoring enterprise with initial fabric supplies and essential tools.',
-        ]);
+        // Detailed Initial Assistance Breakdown (Total = PKR 50,000)
+        $initialItems = [
+            [
+                'assistance_code' => 'AST-001',
+                'assistance_type' => 'Equipment',
+                'description' => 'Sewing Machine',
+                'quantity' => 1,
+                'unit_value' => 35000,
+                'financial_value' => 35000,
+                'equipment_provided' => 'Sewing Machine',
+                'training_provided' => null,
+                'purpose' => 'Primary stitching equipment for home-based tailoring business.',
+            ],
+            [
+                'assistance_code' => 'AST-002',
+                'assistance_type' => 'Equipment',
+                'description' => 'Basic Tailoring Equipment',
+                'quantity' => 1,
+                'unit_value' => 5000,
+                'financial_value' => 5000,
+                'equipment_provided' => 'Basic Tailoring Equipment (scissors, measuring tape, irons, needles)',
+                'training_provided' => null,
+                'purpose' => 'Essential tailoring toolkit for cutting and finishing.',
+            ],
+            [
+                'assistance_code' => 'AST-003',
+                'assistance_type' => 'Raw Materials',
+                'description' => 'Initial Fabric and Materials',
+                'quantity' => 1,
+                'unit_value' => 7000,
+                'financial_value' => 7000,
+                'equipment_provided' => null,
+                'training_provided' => null,
+                'purpose' => 'Initial stock of fabric, thread, buttons, and lining.',
+            ],
+            [
+                'assistance_code' => 'AST-004',
+                'assistance_type' => 'Training',
+                'description' => 'Introductory Business Training',
+                'quantity' => 1,
+                'unit_value' => 3000,
+                'financial_value' => 3000,
+                'equipment_provided' => null,
+                'training_provided' => 'Introductory Business Training',
+                'purpose' => 'Orientation on basic order tracking and customer handling.',
+            ],
+        ];
+
+        foreach ($initialItems as $item) {
+            AssistanceRecord::create([
+                'demo_workspace_id' => $workspace->id,
+                'beneficiary_id' => $beneficiary->id,
+                'business_id' => $business->id,
+                'programme_id' => $programme->id,
+                'assistance_code' => $item['assistance_code'],
+                'assistance_type' => $item['assistance_type'],
+                'description' => $item['description'],
+                'quantity' => $item['quantity'],
+                'unit_value' => $item['unit_value'],
+                'financial_value' => $item['financial_value'],
+                'assistance_date' => '2026-09-24',
+                'assistance_stage' => AssistanceRecord::STAGE_INITIAL,
+                'provided_by' => 'Programme Support Team',
+                'recorded_by_id' => $manager->id,
+                'equipment_provided' => $item['equipment_provided'],
+                'training_provided' => $item['training_provided'],
+                'purpose' => $item['purpose'],
+                'remarks' => 'Initial livelihood startup package.',
+                'is_value_unknown' => false,
+            ]);
+        }
 
         // Month 1 Follow-Up
         $visit1 = FollowUpVisit::create([
@@ -142,12 +225,23 @@ class BaselineDemoSeeder extends Seeder
             'support_type' => 'Business Training',
             'support_description' => 'Business pricing and financial management training.',
             'support_priority' => 'Medium',
+            'welfare_independent_income' => 'Partially',
+            'welfare_household_contribution' => 'Limited Contribution',
+            'welfare_financial_situation' => 'Improved',
+            'welfare_additional_assistance' => 'Yes',
+            'welfare_new_skills' => 'Yes',
+            'welfare_independent_management' => 'Partially',
+            'welfare_equipment_effective' => 'Yes',
+            'welfare_training_required' => 'Yes',
+            'welfare_difficulties' => 'Calculating product prices and managing business expenses.',
+            'welfare_assessment_notes' => 'Fictional Demo Assessment: The beneficiary has successfully established a small tailoring business. Additional business management training is recommended.',
+            'welfare_recommended_assistance' => 'Provide pricing and costing training.',
             'overall_business_status' => 'Needs Support',
             'officer_observations' => 'The beneficiary has successfully started business operations but requires assistance with pricing and basic financial record keeping.',
-            'beneficiary_feedback' => 'Orders are coming in steadily, but I am unsure how much to charge for complex designs.',
+            'beneficiary_feedback' => 'I have started receiving tailoring orders, but I need guidance on setting prices and managing expenses.',
             'recommended_action' => 'Provide practical pricing worksheet and short financial management coaching.',
             'next_agreed_action' => 'Arrange financial management training and maintain a daily order register.',
-            'responsible_person' => 'Both Beneficiary and Field Officer',
+            'responsible_person' => 'Beneficiary and Field Officer',
             'next_follow_up_date' => '2026-11-22',
             'is_draft' => false,
             'submitted_at' => '2026-10-22 14:30:00',
@@ -207,12 +301,23 @@ class BaselineDemoSeeder extends Seeder
             'support_type' => 'Additional Supplies',
             'support_description' => 'Additional tailoring supplies.',
             'support_priority' => 'Medium',
+            'welfare_independent_income' => 'Partially',
+            'welfare_household_contribution' => 'Moderately',
+            'welfare_financial_situation' => 'Improved',
+            'welfare_additional_assistance' => 'Yes',
+            'welfare_new_skills' => 'Yes',
+            'welfare_independent_management' => 'Partially',
+            'welfare_equipment_effective' => 'Yes',
+            'welfare_training_required' => 'No',
+            'welfare_difficulties' => 'Shortages of thread and lining materials due to rising customer orders.',
+            'welfare_assessment_notes' => 'Fictional Demo Assessment: The beneficiary demonstrates improved business management and increasing income. Additional supplies are recommended.',
+            'welfare_recommended_assistance' => 'Deliver supplementary thread and lining supplies.',
             'overall_business_status' => 'Improving',
             'officer_observations' => 'The business has improved after training. The beneficiary is managing pricing more effectively and receiving additional customer orders.',
-            'beneficiary_feedback' => 'The pricing register helped me track profit per suit clearly. Need extra thread and lining stock to keep up.',
+            'beneficiary_feedback' => 'The training helped me calculate prices properly. I am receiving more orders but need additional materials.',
             'recommended_action' => 'Deliver supplementary thread and lining pack and establish weekly stock checks.',
             'next_agreed_action' => 'Arrange additional supplies and introduce weekly stock monitoring.',
-            'responsible_person' => 'Both Beneficiary and Field Officer',
+            'responsible_person' => 'Beneficiary and Field Officer',
             'next_follow_up_date' => '2026-12-22',
             'is_draft' => false,
             'submitted_at' => '2026-11-22 15:00:00',
@@ -272,9 +377,20 @@ class BaselineDemoSeeder extends Seeder
             'support_type' => null,
             'support_description' => null,
             'support_priority' => null,
+            'welfare_independent_income' => 'Yes',
+            'welfare_household_contribution' => 'Significantly',
+            'welfare_financial_situation' => 'Significantly Improved',
+            'welfare_additional_assistance' => 'No',
+            'welfare_new_skills' => 'Yes',
+            'welfare_independent_management' => 'Yes',
+            'welfare_equipment_effective' => 'Yes',
+            'welfare_training_required' => 'No',
+            'welfare_difficulties' => 'Managing delivery deadlines during busy periods.',
+            'welfare_assessment_notes' => 'Fictional Demo Assessment: The business is demonstrating stable progress. Continued monitoring is recommended to assess long-term sustainability.',
+            'welfare_recommended_assistance' => 'Maintain delivery calendar and routine monitoring.',
             'overall_business_status' => 'Stable',
             'officer_observations' => 'The business demonstrates consistent improvement in customer acquisition and monthly profitability. The beneficiary is independently managing daily operations.',
-            'beneficiary_feedback' => 'Regular customers now refer others. I am confident managing orders and household expenses independently.',
+            'beneficiary_feedback' => 'I am managing customer orders independently and contributing more towards my household expenses.',
             'recommended_action' => 'Adopt a simple wall delivery calendar for peak weeks.',
             'next_agreed_action' => 'Maintain a delivery calendar and continue monitoring business performance.',
             'responsible_person' => 'Beneficiary',
@@ -300,12 +416,11 @@ class BaselineDemoSeeder extends Seeder
             'is_draft' => false,
         ]);
 
-        // Activity Timeline Logs
         $logs = [
             [
                 'event_type' => 'assistance_provided',
                 'title' => 'Initial assistance provided',
-                'description' => 'Sewing Machine, Basic Tailoring Equipment, Initial Fabric Supplies, and Introductory Business Training delivered (PKR 50,000).',
+                'description' => 'Sewing Machine (PKR 35,000), Basic Tailoring Equipment (PKR 5,000), Initial Fabric & Materials (PKR 7,000), and Introductory Business Training (PKR 3,000) delivered (Total: PKR 50,000).',
                 'occurred_at' => '2026-09-24 10:00:00',
                 'follow_up_visit_id' => null,
                 'support_request_id' => null,
@@ -314,7 +429,7 @@ class BaselineDemoSeeder extends Seeder
             [
                 'event_type' => 'visit_completed',
                 'title' => 'Month 1 follow-up completed',
-                'description' => 'Recorded 8 customers, PKR 12,000 revenue, and PKR 5,000 net profit. Business status: Needs Support.',
+                'description' => 'Recorded 8 customers, PKR 12,000 revenue, and PKR 5,000 net business income. Progress status: Needs Support.',
                 'occurred_at' => '2026-10-22 14:30:00',
                 'follow_up_visit_id' => $visit1->id,
                 'support_request_id' => null,
@@ -322,7 +437,7 @@ class BaselineDemoSeeder extends Seeder
             ],
             [
                 'event_type' => 'support_requested',
-                'title' => 'Training requested',
+                'title' => 'Business training requested',
                 'description' => 'Business pricing and financial management training requested for Fatima Home Tailoring.',
                 'occurred_at' => '2026-10-22 14:35:00',
                 'follow_up_visit_id' => $visit1->id,
@@ -331,7 +446,7 @@ class BaselineDemoSeeder extends Seeder
             ],
             [
                 'event_type' => 'support_resolved',
-                'title' => 'Support request resolved',
+                'title' => 'Assistance request resolved',
                 'description' => 'Pricing and costing training provided.',
                 'occurred_at' => '2026-11-05 16:00:00',
                 'follow_up_visit_id' => $visit1->id,
@@ -341,7 +456,7 @@ class BaselineDemoSeeder extends Seeder
             [
                 'event_type' => 'visit_completed',
                 'title' => 'Month 2 follow-up completed',
-                'description' => 'Recorded 17 customers, PKR 25,000 revenue, and PKR 13,000 net profit. Business status: Improving.',
+                'description' => 'Recorded 17 customers, PKR 25,000 revenue, and PKR 13,000 net business income. Progress status: Improving.',
                 'occurred_at' => '2026-11-22 15:00:00',
                 'follow_up_visit_id' => $visit2->id,
                 'support_request_id' => null,
@@ -349,7 +464,7 @@ class BaselineDemoSeeder extends Seeder
             ],
             [
                 'event_type' => 'support_requested',
-                'title' => 'Supplies requested',
+                'title' => 'Additional supplies requested',
                 'description' => 'Additional tailoring supplies (thread and lining materials) requested due to increased demand.',
                 'occurred_at' => '2026-11-22 15:05:00',
                 'follow_up_visit_id' => $visit2->id,
@@ -368,7 +483,7 @@ class BaselineDemoSeeder extends Seeder
             [
                 'event_type' => 'visit_completed',
                 'title' => 'Month 3 follow-up completed',
-                'description' => 'Recorded 29 customers, PKR 42,000 revenue, and PKR 24,000 net profit. Business status: Stable.',
+                'description' => 'Recorded 29 customers, PKR 42,000 revenue, and PKR 24,000 net business income. Progress status: Stable.',
                 'occurred_at' => '2026-12-22 11:30:00',
                 'follow_up_visit_id' => $visit3->id,
                 'support_request_id' => null,
@@ -401,4 +516,3 @@ class BaselineDemoSeeder extends Seeder
         }
     }
 }
-

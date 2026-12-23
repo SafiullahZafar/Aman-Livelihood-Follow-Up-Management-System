@@ -2,9 +2,15 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreBusinessRequest;
+use App\Models\ActivityLog;
+use App\Models\AssistanceRecord;
 use App\Models\Business;
 use App\Models\DemoWorkspace;
 use App\Models\FollowUpVisit;
+use App\Models\User;
+use App\Services\DemoWorkspaceService;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -16,7 +22,7 @@ class BusinessController extends Controller
         $workspace = $request->attributes->get('demoWorkspace');
         $user = $request->user();
 
-        $baseQuery = $workspace->businesses()->with(['beneficiary', 'assignedOfficer']);
+        $baseQuery = $workspace->businesses()->notArchived()->with(['beneficiary', 'programme', 'assignedOfficer']);
         if ($user->isFieldOfficer()) {
             $baseQuery->where('assigned_officer_id', $user->id);
         }
@@ -34,26 +40,87 @@ class BusinessController extends Controller
             $query->where('category', $category);
         }
         if ($city = $request->get('city')) {
-            $query->whereHas('beneficiary', fn ($q) => $q->where('city', $city));
+            $query->where(function ($q) use ($city) {
+                $q->where('city', $city)
+                    ->orWhereHas('beneficiary', fn ($bq) => $bq->where('city', $city));
+            });
         }
         if ($status = $request->get('status')) {
-            $query->where('operational_status', $status);
+            $query->where(function ($q) use ($status) {
+                $q->where('progress_status', $status)
+                    ->orWhere('operational_status', $status);
+            });
         }
 
-        $businesses = $query->orderBy('business_code')->get();
+        $businesses = $query->orderBy('business_code')->paginate(10)->withQueryString();
 
         return view('pages.businesses.index', [
             'businesses' => $businesses,
             'summary' => [
                 'total' => $allBusinesses->count(),
-                'operational' => $allBusinesses->where('operational_status', '!=', 'Temporarily Closed')->count(),
-                'needing_support' => $allBusinesses->where('operational_status', 'Needs Support')->count(),
-                'stable' => $allBusinesses->where('operational_status', 'Stable')->count(),
+                'operational' => $allBusinesses->where('operational_status', 'Operational')->count(),
+                'needing_support' => $allBusinesses->where('progress_status', 'Needs Support')->count(),
+                'stable' => $allBusinesses->where('progress_status', 'Stable')->count(),
             ],
-            'categories' => $workspace->businesses()->distinct()->pluck('category'),
-            'cities' => $workspace->beneficiaries()->distinct()->pluck('city'),
+            'categories' => $workspace->businesses()->notArchived()->distinct()->pluck('category'),
+            'cities' => $workspace->beneficiaries()->notArchived()->distinct()->pluck('city'),
             'filters' => $request->only(['search', 'category', 'city', 'status']),
         ]);
+    }
+
+    public function create(Request $request): View
+    {
+        abort_unless($request->user()->isProgrammeManager(), 403);
+
+        /** @var DemoWorkspace $workspace */
+        $workspace = $request->attributes->get('demoWorkspace');
+        $nextNumber = $workspace->businesses()->count() + 1;
+        $nextCode = 'AWO-BUS-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+
+        return view('pages.businesses.form', [
+            'business' => null,
+            'nextCode' => $nextCode,
+            'selectedBeneficiaryId' => $request->get('beneficiary_id'),
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
+            'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
+            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function store(StoreBusinessRequest $request): RedirectResponse
+    {
+        /** @var DemoWorkspace $workspace */
+        $workspace = $request->attributes->get('demoWorkspace');
+        $validated = $request->validated();
+
+        $nextNumber = $workspace->businesses()->count() + 1;
+        $code = 'AWO-BUS-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
+
+        $business = Business::create([
+            ...$validated,
+            'demo_workspace_id' => $workspace->id,
+            'business_code' => $code,
+            'location' => "{$validated['city']}, {$validated['province']}",
+            'initial_assistance_value' => 0,
+            'latest_monthly_revenue' => 0,
+            'latest_monthly_expenses' => 0,
+            'latest_monthly_profit' => 0,
+            'latest_customer_count' => 0,
+        ]);
+
+        ActivityLog::create([
+            'demo_workspace_id' => $workspace->id,
+            'business_id' => $business->id,
+            'beneficiary_id' => $business->beneficiary_id,
+            'actor_id' => $request->user()->id,
+            'event_type' => 'business_created',
+            'title' => "Supported business added: {$business->name}",
+            'description' => "Supported business {$business->business_code} ({$business->category}) registered.",
+            'occurred_at' => DemoWorkspaceService::demoNow()->setTime(10, 0),
+        ]);
+
+        return redirect()->route('businesses.show', $business)
+            ->with('success', "Supported business {$business->name} created successfully.");
     }
 
     public function show(Request $request, Business $business): View
@@ -68,9 +135,10 @@ class BusinessController extends Controller
 
         $business->load([
             'beneficiary.programme',
+            'programme',
             'assignedOfficer',
-            'assistanceRecords',
-            'followUpVisits' => fn ($q) => $q->orderBy('follow_up_number'),
+            'assistanceRecords' => fn ($q) => $q->notArchived()->with('recordedBy')->orderBy('assistance_date'),
+            'followUpVisits' => fn ($q) => $q->notCancelled()->orderBy('follow_up_number'),
             'supportRequests' => fn ($q) => $q->orderBy('request_date'),
             'activityLogs' => fn ($q) => $q->with('actor')->orderBy('occurred_at'),
         ]);
@@ -87,6 +155,16 @@ class BusinessController extends Controller
         $totalProfit = (int) $completedVisits->sum('monthly_net_profit');
         $latestProfit = (int) ($completedVisits->last()?->monthly_net_profit ?? 0);
 
+        $initialAssistance = (int) $business->assistanceRecords
+            ->where('assistance_stage', AssistanceRecord::STAGE_INITIAL)
+            ->where('is_value_unknown', false)
+            ->sum('financial_value');
+
+        $additionalAssistance = (int) $business->assistanceRecords
+            ->where('assistance_stage', AssistanceRecord::STAGE_ADDITIONAL)
+            ->where('is_value_unknown', false)
+            ->sum('financial_value');
+
         $outstandingSupport = $business->supportRequests
             ->whereIn('status', ['Pending', 'In Progress']);
 
@@ -99,6 +177,8 @@ class BusinessController extends Controller
                 'total_expenses' => $totalExpenses,
                 'total_profit' => $totalProfit,
                 'latest_profit' => $latestProfit,
+                'initial_assistance' => $initialAssistance,
+                'additional_assistance' => $additionalAssistance,
             ],
             'outstandingSupport' => $outstandingSupport,
             'chartData' => [
@@ -110,5 +190,52 @@ class BusinessController extends Controller
             ],
         ]);
     }
-}
 
+    public function edit(Request $request, Business $business): View
+    {
+        abort_unless($request->user()->isProgrammeManager(), 403);
+
+        /** @var DemoWorkspace $workspace */
+        $workspace = $request->attributes->get('demoWorkspace');
+        abort_unless($business->demo_workspace_id === $workspace->id, 404);
+
+        return view('pages.businesses.form', [
+            'business' => $business,
+            'nextCode' => $business->business_code,
+            'selectedBeneficiaryId' => $business->beneficiary_id,
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
+            'programmes' => $workspace->programmes()->notArchived()->orderBy('name')->get(),
+            'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function update(StoreBusinessRequest $request, Business $business): RedirectResponse
+    {
+        /** @var DemoWorkspace $workspace */
+        $workspace = $request->attributes->get('demoWorkspace');
+        abort_unless($business->demo_workspace_id === $workspace->id, 404);
+
+        $validated = $request->validated();
+        $business->update([
+            ...$validated,
+            'location' => "{$validated['city']}, {$validated['province']}",
+        ]);
+
+        return redirect()->route('businesses.show', $business)
+            ->with('success', "Supported business {$business->name} updated successfully.");
+    }
+
+    public function archive(Request $request, Business $business): RedirectResponse
+    {
+        abort_unless($request->user()->isProgrammeManager(), 403);
+
+        /** @var DemoWorkspace $workspace */
+        $workspace = $request->attributes->get('demoWorkspace');
+        abort_unless($business->demo_workspace_id === $workspace->id, 404);
+
+        $business->update(['archived_at' => now()]);
+
+        return redirect()->route('businesses.index')
+            ->with('success', "Supported business {$business->name} has been archived.");
+    }
+}

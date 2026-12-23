@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -11,6 +12,7 @@ class FollowUpVisit extends Model
     public const STATUS_SCHEDULED = 'Scheduled';
     public const STATUS_COMPLETED = 'Completed';
     public const STATUS_OVERDUE = 'Overdue';
+    public const STATUS_CANCELLED = 'Cancelled';
 
     protected $fillable = [
         'demo_workspace_id',
@@ -24,6 +26,7 @@ class FollowUpVisit extends Model
         'visit_status',
         'visit_type',
         'purpose',
+        'additional_instructions',
         'previous_agreed_action',
         'previous_action_completed',
         'previous_action_remarks',
@@ -46,6 +49,17 @@ class FollowUpVisit extends Model
         'support_type',
         'support_description',
         'support_priority',
+        'welfare_independent_income',
+        'welfare_household_contribution',
+        'welfare_financial_situation',
+        'welfare_additional_assistance',
+        'welfare_new_skills',
+        'welfare_independent_management',
+        'welfare_equipment_effective',
+        'welfare_training_required',
+        'welfare_difficulties',
+        'welfare_assessment_notes',
+        'welfare_recommended_assistance',
         'overall_business_status',
         'officer_observations',
         'beneficiary_feedback',
@@ -56,6 +70,7 @@ class FollowUpVisit extends Model
         'is_draft',
         'draft_payload',
         'submitted_at',
+        'cancelled_at',
     ];
 
     protected function casts(): array
@@ -65,6 +80,7 @@ class FollowUpVisit extends Model
             'visit_date' => 'date',
             'next_follow_up_date' => 'date',
             'submitted_at' => 'datetime',
+            'cancelled_at' => 'datetime',
             'requires_support' => 'boolean',
             'is_draft' => 'boolean',
             'draft_payload' => 'array',
@@ -74,6 +90,11 @@ class FollowUpVisit extends Model
             'monthly_expenses' => 'integer',
             'monthly_net_profit' => 'integer',
         ];
+    }
+
+    public function scopeNotCancelled(Builder $query): Builder
+    {
+        return $query->whereNull('cancelled_at')->where('visit_status', '!=', self::STATUS_CANCELLED);
     }
 
     public function workspace(): BelongsTo
@@ -106,9 +127,13 @@ class FollowUpVisit extends Model
         return $this->visit_status === self::STATUS_COMPLETED;
     }
 
+    public function isCancelled(): bool
+    {
+        return $this->visit_status === self::STATUS_CANCELLED || $this->cancelled_at !== null;
+    }
+
     public function isEligibleToConduct(): bool
     {
-        return in_array($this->visit_status, [self::STATUS_SCHEDULED, self::STATUS_OVERDUE], true);
+        return in_array($this->visit_status, [self::STATUS_SCHEDULED, self::STATUS_OVERDUE], true) && ! $this->isCancelled();
     }
 }
-

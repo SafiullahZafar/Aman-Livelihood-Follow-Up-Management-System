@@ -24,6 +24,7 @@ class FollowUpVisitController extends Controller
         $user = $request->user();
 
         $baseQuery = $workspace->followUpVisits()
+            ->notCancelled()
             ->with(['beneficiary', 'business', 'assignedOfficer']);
 
         if ($user->isFieldOfficer()) {
@@ -31,7 +32,6 @@ class FollowUpVisitController extends Controller
         }
 
         $allVisits = (clone $baseQuery)->get();
-
         $query = clone $baseQuery;
 
         if ($search = trim((string) $request->get('search', ''))) {
@@ -70,8 +70,7 @@ class FollowUpVisitController extends Controller
             $query->whereDate('scheduled_date', '<=', $dateTo);
         }
 
-        $visits = $query->orderBy('follow_up_number')->get();
-
+        $visits = $query->orderBy('follow_up_number')->paginate(12)->withQueryString();
         $nextEligibleVisit = $allVisits->first(fn ($v) => $v->isEligibleToConduct());
 
         return view('pages.follow-ups.index', [
@@ -83,8 +82,8 @@ class FollowUpVisitController extends Controller
                 'pending' => $allVisits->where('visit_status', FollowUpVisit::STATUS_SCHEDULED)->count(),
                 'overdue' => $allVisits->where('visit_status', FollowUpVisit::STATUS_OVERDUE)->count(),
             ],
-            'beneficiaries' => $workspace->beneficiaries()->orderBy('name')->get(),
-            'businesses' => $workspace->businesses()->orderBy('name')->get(),
+            'beneficiaries' => $workspace->beneficiaries()->notArchived()->orderBy('name')->get(),
+            'businesses' => $workspace->businesses()->notArchived()->orderBy('name')->get(),
             'officers' => User::where('role', User::ROLE_FIELD_OFFICER)->orderBy('name')->get(),
             'filters' => $request->only(['search', 'beneficiary_id', 'business_id', 'officer_id', 'status', 'month', 'date_from', 'date_to']),
         ]);
@@ -120,12 +119,12 @@ class FollowUpVisitController extends Controller
 
         if ($followUpVisit->isCompleted()) {
             return redirect()->route('follow-ups.show', $followUpVisit)
-                ->with('error', 'This follow-up visit has already been completed and cannot be re-submitted.');
+                ->with('error', 'This field follow-up has already been completed and cannot be re-submitted.');
         }
 
         if (! $request->user()->can('conduct', $followUpVisit)) {
             return redirect()->route('follow-ups.show', $followUpVisit)
-                ->with('error', 'Only the assigned Field Officer can conduct a scheduled visit. Switch to the Field Officer perspective to continue.');
+                ->with('error', 'Only the assigned Field Officer can conduct a scheduled visit. Switch Demo Role to Field Officer to conduct this visit.');
         }
 
         $followUpVisit->load(['beneficiary', 'business', 'assignedOfficer']);
@@ -181,14 +180,13 @@ class FollowUpVisitController extends Controller
 
         if ($followUpVisit->isCompleted()) {
             return redirect()->route('follow-ups.show', $followUpVisit)
-                ->with('error', 'Duplicate submission prevented: this follow-up visit is already completed.');
+                ->with('error', 'Duplicate submission prevented: this field follow-up is already completed.');
         }
 
         $validated = $request->validated();
         $user = $request->user();
 
         DB::transaction(function () use ($workspace, $followUpVisit, $validated, $user) {
-            // Lock row to prevent duplicate concurrent submissions
             $visit = FollowUpVisit::where('id', $followUpVisit->id)->lockForUpdate()->firstOrFail();
 
             if ($visit->isCompleted()) {
@@ -229,6 +227,17 @@ class FollowUpVisitController extends Controller
                 'support_type' => $requiresSupport ? ($validated['support_type'] ?? null) : null,
                 'support_description' => $requiresSupport ? ($validated['support_description'] ?? null) : null,
                 'support_priority' => $requiresSupport ? ($validated['support_priority'] ?? null) : null,
+                'welfare_independent_income' => $validated['welfare_independent_income'],
+                'welfare_household_contribution' => $validated['welfare_household_contribution'],
+                'welfare_financial_situation' => $validated['welfare_financial_situation'],
+                'welfare_additional_assistance' => $validated['welfare_additional_assistance'],
+                'welfare_new_skills' => $validated['welfare_new_skills'],
+                'welfare_independent_management' => $validated['welfare_independent_management'],
+                'welfare_equipment_effective' => $validated['welfare_equipment_effective'],
+                'welfare_training_required' => $validated['welfare_training_required'],
+                'welfare_difficulties' => $validated['welfare_difficulties'] ?? null,
+                'welfare_assessment_notes' => $validated['welfare_assessment_notes'],
+                'welfare_recommended_assistance' => $validated['welfare_recommended_assistance'] ?? null,
                 'overall_business_status' => $validated['overall_business_status'],
                 'officer_observations' => $validated['officer_observations'],
                 'beneficiary_feedback' => $validated['beneficiary_feedback'] ?? null,
@@ -242,8 +251,11 @@ class FollowUpVisitController extends Controller
             ]);
 
             $business = $visit->business;
+            $operationalStatus = $validated['is_operational'] === 'Yes' ? 'Operational' : 'Temporarily Closed';
+
             $business->update([
-                'operational_status' => $validated['overall_business_status'],
+                'operational_status' => $operationalStatus,
+                'progress_status' => $validated['overall_business_status'],
                 'latest_monthly_revenue' => $revenue,
                 'latest_monthly_expenses' => $expenses,
                 'latest_monthly_profit' => $netProfit,
@@ -261,7 +273,7 @@ class FollowUpVisitController extends Controller
                 'actor_id' => $user->id,
                 'event_type' => 'visit_completed',
                 'title' => "Month {$visit->follow_up_number} follow-up completed",
-                'description' => "Recorded {$visit->customers_count} customers, PKR " . number_format($revenue) . " revenue, and PKR " . number_format($netProfit) . " net profit. Status: {$visit->overall_business_status}.",
+                'description' => "Recorded {$visit->customers_count} customers, PKR " . number_format($revenue) . " revenue, and PKR " . number_format($netProfit) . " net business income. Status: {$visit->overall_business_status}.",
                 'occurred_at' => DemoWorkspaceService::demoNow()->setTime(11, 30),
             ]);
 
@@ -300,12 +312,13 @@ class FollowUpVisitController extends Controller
 
             $nextFollowUpNum = $visit->follow_up_number + 1;
             $existingNext = $workspace->followUpVisits()
+                ->notCancelled()
                 ->where('business_id', $business->id)
                 ->where('follow_up_number', $nextFollowUpNum)
                 ->first();
 
             if (! $existingNext) {
-                $nextCode = 'VIS-' . str_pad((string) $nextFollowUpNum, 3, '0', STR_PAD_LEFT);
+                $nextCode = 'VIS-' . str_pad((string) ($workspace->followUpVisits()->count() + 1), 3, '0', STR_PAD_LEFT);
                 $nextVisit = FollowUpVisit::create([
                     'demo_workspace_id' => $workspace->id,
                     'business_id' => $business->id,
@@ -335,7 +348,6 @@ class FollowUpVisitController extends Controller
         });
 
         return redirect()->route('follow-ups.show', $followUpVisit)
-            ->with('success', "Month {$followUpVisit->follow_up_number} follow-up submitted successfully. All business metrics and charts have been updated.");
+            ->with('success', "Month {$followUpVisit->follow_up_number} follow-up submitted successfully. Livelihood metrics, welfare assessments, and charts have been updated.");
     }
 }
-

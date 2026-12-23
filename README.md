@@ -1,169 +1,113 @@
 # Aman Livelihood Follow-Up Management System
 
-**Organization:** Aman Welfare Organization, Pakistan
-**Developed by:** Pixora Softtech
-**Purpose:** Demonstration application for managing field follow-ups and tracking the progress of livelihoods businesses.
+**Client:** Aman Welfare Organization, Pakistan  
+**Developed By:** Pixora Softtech  
+**Technology Stack:** PHP 8.3+, Laravel 13, Blade Templates, Tailwind CSS 4, Alpine.js, Chart.js, Lucide Icons, Vite, SQLite / MySQL
 
-This Laravel application demonstrates a typical workflow for programme managers and field officers: register a beneficiary and their business, record assistance, complete regular field visits, track support requests, and review business performance over time. The included records are fictional demo data.
+A focused livelihood monitoring and field follow-up platform enabling welfare organizations to track small businesses established through livelihood programmes, record monthly operational and financial progress, conduct structured welfare impact assessments, and coordinate assistance requests.
 
-## Technology
+---
 
-- PHP 8.3+
-- Laravel 13
-- Blade templates
-- Tailwind CSS 4 and Vite
-- Alpine.js
-- Chart.js
-- Lucide icons
-- SQLite by default; the Laravel database configuration can also be set up for MySQL
+## Installation & Database Configuration
 
-## Setup
-
-Install PHP dependencies and frontend packages:
-
-```powershell
+### 1. Install Dependencies
+```bash
 composer install
 npm install
 ```
 
-Create the environment file if it does not exist, generate the application key, and prepare the default SQLite database:
-
-```powershell
-Copy-Item .env.example .env
+### 2. Environment Configuration
+Copy `.env.example` to `.env` if needed and generate the application key:
+```bash
+cp .env.example .env
 php artisan key:generate
-php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 ```
 
-If `.env` already exists, keep it and skip `Copy-Item`. The default database connection is SQLite. Run the migrations and seed the demo baseline:
+Default `.env` uses SQLite (`DB_CONNECTION=sqlite`). To use MySQL, update `DB_CONNECTION=mysql` and configure `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD`.
 
-```powershell
+To protect a public demonstration with a private access gate, set:
+```env
+DEMO_ACCESS_PASSWORD=your-secret-demo-password
+```
+
+### 3. Database Migration & Seeding
+Run additive migrations without destroying existing data:
+```bash
+php artisan migrate
+```
+For a fresh environment:
+```bash
+php -r "file_exists('database/database.sqlite') || touch('database/database.sqlite');"
 php artisan migrate --seed
 ```
 
-Build frontend assets and start the application:
-
-```powershell
+### 4. Build Assets & Run Locally
+```bash
 npm run build
 php artisan serve
 ```
 
-Open the URL printed by `php artisan serve` (normally `http://127.0.0.1:8000`).
+---
 
-For frontend development with hot reload, run `npm run dev` in a second terminal instead of using the production build.
+## Login & Organization Branding Behaviour
 
-### Resetting the database
+The application intentionally supports two distinct login experiences via `App\Services\BrandingService`:
 
-To erase and recreate the entire database for a fresh local demo, run:
+1. **Normal Login (Email & Password):**
+   - Displays **Aman Welfare Organization** and **Livelihood Follow-Up Management System**.
+   - Displays the authenticated user's configured name (`Ahmed Raza` or `Ayesha Khan`) and email address.
+2. **Generic Demo Login (One-Click Demo Buttons):**
+   - Displays **Demo Welfare** as the organization name and **Demo** as the user name across the sidebar, navigation, profile, pages, printable reports, and CSV exports.
+   - Neutralizes organization-specific IDs (e.g., `AWO-BEN-001` displays as `BEN-001`) so Pixora Softtech can demonstrate the platform to multiple welfare organizations without branding leakage.
+   - Enables the **Switch Demo Role** action in the sidebar and profile menu.
 
-```powershell
-php artisan migrate:fresh --seed
-```
+| Role | Email | Password |
+| :--- | :--- | :--- |
+| **Programme Manager** | `ahmed.raza@amanwelfare.org.pk` | `Demo@2026` |
+| **Field Officer** | `ayesha.khan@amanwelfare.org.pk` | `Demo@2026` |
 
-**Warning:** `migrate:fresh` drops every table in the configured database. Do not use it if the database contains data you need.
+---
 
-## Demo sign-in
+## User Permissions
 
-Use either the email and password form on `/login` or the two **Explore the demo** quick-login buttons.
+- **Programme Manager:** Full access to Programmes (create, edit, archive), Beneficiaries (enroll, edit, archive), Supported Businesses (register, edit, archive), Itemized Assistance History, Field Follow-Ups (view), Visit Schedule, Assistance Requests (review, mark in progress, resolve, record delivery), and Programme Impact Reports (view, print/PDF, CSV export).
+- **Field Officer:** Scoped to assigned beneficiaries and supported businesses; can view assigned programmes, conduct scheduled Field Follow-Ups, save/continue drafts, schedule/reschedule/cancel authorized visits, and submit Assistance Requests. Blocked by middleware and policies from modifying programmes, resolving assistance requests, or accessing restricted management reports.
 
-| Role | Account name | Email | Password |
-| --- | --- | --- | --- |
-| Programme Manager | Ahmed Raza | `ahmed.raza@amanwelfare.org.pk` | `Demo@2026` |
-| Field Officer | Ayesha Khan | `ayesha.khan@amanwelfare.org.pk` | `Demo@2026` |
+---
 
-Quick login displays the name **Demo** inside the application; standard email-and-password login displays the account's real demo profile name. The login and password-reset pages use the organization name **Aman Welfare Organization**. The app displays **Demo Welfare** for quick-login demo sessions.
+## Implemented Pages & Workflows
 
-An optional gate can protect the public demo shortcuts. Set `DEMO_ACCESS_PASSWORD` in `.env` to enable it. Leave it empty to disable the gate.
+- **Programme Dashboard (`/dashboard`):** 8 live KPI cards, Livelihood Progress & Customer Growth charts, Welfare Impact summary derived from recorded assessments, **Visits Due This Week**, Outstanding Assistance Requests, Recent Activities, and **Try Month 3 Follow-Up**.
+- **Programmes (`/programmes`, `/programmes/{programme}`):** Full programme management with create/edit/archive, statistics, beneficiary list, supported businesses, and programme progress.
+- **Beneficiaries (`/beneficiaries`, `/beneficiaries/{beneficiary}`):** Full enrollment, editing, archiving, pagination, and an 8-tab profile (Overview, Personal, Programme, Assistance History, Supported Business, Field Follow-Ups, Assistance Requests, Livelihood Progress).
+- **Supported Businesses (`/businesses`, `/businesses/{business}`):** Full registration, editing, archiving, itemized assistance totals, 3-month comparison & welfare impact table, and timeline.
+- **Field Follow-Ups (`/follow-ups`, `/follow-ups/{id}/conduct`, `/follow-ups/{id}`):** 7-step mobile-first checklist including **Livelihood & Welfare Impact**, live Net Business Income calculation, **Save Draft** / **Continue Draft**, **Fill Sample Answers**, and transactional submission.
+- **Visit Schedule (`/visit-schedule`):** Today, This Week (Mon–Sun), Upcoming, Overdue, Completed, and All Visits tabs in List and Calendar views (fixed demo date `22 December 2026`, `Asia/Karachi`), plus Schedule, Reschedule, and Cancel actions.
+- **Assistance Requests (`/support-requests`):** Review, update status, record mandatory resolution notes, and optionally record assistance delivery without duplicate entries.
+- **Programme Impact Reports (`/reports`, `/reports/export-csv`):** 11-section management report with filters, factual mathematical summary, A4 Print / Save PDF layout, and CSV export.
 
-Password reset uses Laravel's password broker. With the default `MAIL_MAILER=log`, reset messages are written to `storage/logs/laravel.log`, rather than sent to an inbox. Configure a real mail transport in `.env` to deliver reset emails.
+---
 
-## Pages and workflows
+## Fictional Demonstration Data & Financial Rules
 
-The root path `/` redirects signed-out visitors to the login page and signed-in visitors to the dashboard. Authenticated application pages require sign-in.
+- **Initial Assistance (PKR 50,000 itemized):** Sewing Machine (PKR 35,000), Basic Tailoring Equipment (PKR 5,000), Initial Fabric & Materials (PKR 7,000), Introductory Business Training (PKR 3,000). Unknown values display as `"Value not recorded"` instead of `0`.
+- **3-Month Financial Progression:**
+  - Month 1: 8 customers | Revenue PKR 12,000 | Expenses PKR 7,000 | Net Business Income PKR 5,000
+  - Month 2: 17 customers | Revenue PKR 25,000 | Expenses PKR 12,000 | Net Business Income PKR 13,000
+  - Month 3: 29 customers | Revenue PKR 42,000 | Expenses PKR 18,000 | Net Business Income PKR 24,000
+- **Totals:** Revenue PKR 79,000 | Expenses PKR 37,000 | Net Business Income PKR 42,000 | Average Monthly Income PKR 14,000 | Income Growth 380% | Customer Growth 262.5%.
+- **Workspace Isolation & Reset:** Each visitor session receives an isolated `DemoWorkspace` cloned from the immutable baseline. **Reset Demo** restores only the current session's workspace.
 
-| Page | Route | What it is for |
-| --- | --- | --- |
-| Sign in and demo access | `/login` | Authenticate with an account or enter the demonstration using a Programme Manager or Field Officer quick-login button. An optional demo access gate can be enabled with `DEMO_ACCESS_PASSWORD`. |
-| Forgot password | `/forgot-password` | Request a password-reset link for an account email. The response is generic and does not reveal whether the address is registered. |
-| Reset password | `/reset-password/{token}` | Set a new password using a valid reset token received by email. |
-| Dashboard | `/dashboard` | Review key programme indicators, financial and customer-growth charts, the featured business, recent activity, and upcoming visits. |
-| Beneficiary list | `/beneficiaries` | Search and filter beneficiaries by city, programme, business category, and status; open a beneficiary profile. Field Officers see beneficiaries assigned to them. |
-| Beneficiary profile | `/beneficiaries/{beneficiary}` | Review a beneficiary's personal and assistance information, linked business, and follow-up timeline. |
-| Business list | `/businesses` | Review business summary counts and filter the businesses in the current demo workspace. |
-| Business profile | `/businesses/{business}` | Review business details, monthly financial and customer comparisons, development timeline, next agreed action, and support history. |
-| Follow-up visit list | `/follow-ups` | Search and filter visits by beneficiary, business, officer, status, month, and date. Field Officers see visits assigned to them. |
-| Follow-up visit details | `/follow-ups/{followUpVisit}` | Review a visit, previous action outcome, operational checklist, financial results, challenges, support requests, and next actions. |
-| Conduct a follow-up | `/follow-ups/{followUpVisit}/conduct` | Complete the six-step field assessment for an eligible scheduled visit. Drafts can be saved; submission records the visit and updates business results. |
-| Visit schedule | `/visit-schedule` | Review upcoming, overdue, and completed visits, and reschedule eligible visits. |
-| Support requests | `/support-requests` | Review support needs raised during visits and their status. Programme Managers can update request status and resolution notes. |
-| Progress report | `/reports` | Programme Manager report of financial results, visit comparisons, support outcomes, business outcomes, and next actions. |
-| CSV report export | `/reports/export-csv` | Download the completed follow-up results as a CSV file. Available to Programme Managers. |
+---
 
-The signed-in profile menu also lets demo users switch between the two role perspectives and reset their own demo workspace. The Dashboard's **Try Month 3 Follow-Up** action reopens the third visit in the current workspace for practicing the field workflow.
+## Automated Testing
 
-### Role access
-
-- **Programme Manager:** Can access all programme data and the progress report, switch to the Field Officer perspective, and update support request statuses.
-- **Field Officer:** Works with assigned beneficiaries and visits, records follow-ups, and can review programme data allowed by their role. Programme Manager reports and support-status changes are restricted.
-- **Demo perspective switching:** The quick-login experience can switch between both roles without changing the saved account profile names.
-
-## Seeded demo data
-
-`DatabaseSeeder` invokes `BaselineDemoSeeder`. The baseline contains the following fictional records:
-
-| Record type | Seeded content |
-| --- | --- |
-| Demo accounts | Ahmed Raza (Programme Manager) and Ayesha Khan (Field Officer). |
-| Programme | One active programme, `AWO-PRG-001`: **Women's Sustainable Livelihood Programme**. |
-| Beneficiary | Fatima Bibi (`AWO-BEN-001`), an active participant from Multan, Punjab, with tailoring skills. |
-| Business | Fatima Home Tailoring (`AWO-BUS-001`), a home-based tailoring business in Multan. It received PKR 50,000 in initial assistance and is stable in the baseline. |
-| Assistance | One record of equipment, supplies, and introductory business training, valued at PKR 50,000. |
-| Follow-up visits | Three completed monthly assessments (`VIS-001` to `VIS-003`) and one scheduled Month 4 visit (`VIS-004`) for 22 January 2027. |
-| Support requests | `REQ-001` for pricing and financial-management training, and `REQ-002` for additional tailoring supplies. Both are resolved in the baseline. |
-| Activity timeline | Nine baseline events, including the initial assistance, visits, support requests and resolutions, and the next scheduled visit. |
-
-### Three-month business results
-
-| Follow-up | Customers | Revenue | Expenses | Net profit | Business status |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Month 1 (`VIS-001`) | 8 | PKR 12,000 | PKR 7,000 | PKR 5,000 | Needs Support |
-| Month 2 (`VIS-002`) | 17 | PKR 25,000 | PKR 12,000 | PKR 13,000 | Improving |
-| Month 3 (`VIS-003`) | 29 | PKR 42,000 | PKR 18,000 | PKR 24,000 | Stable |
-
-Across the three completed months, the report totals are PKR 79,000 revenue, PKR 37,000 expenses, and PKR 42,000 net profit. The demonstration uses a fixed date of **22 December 2026** so that dates, schedules, and overdue calculations stay consistent.
-
-### What the seeded data demonstrates
-
-- The Dashboard presents the seeded beneficiary, business, assistance, completed visits, financial progression, and next scheduled visit.
-- Beneficiary and business pages connect the participant to her business, initial support, visits, and business outcomes.
-- Follow-up and schedule pages demonstrate completed assessments alongside the scheduled Month 4 visit.
-- The two resolved support requests show how the business received training and additional supplies as its needs changed.
-- The report summarizes the same monthly figures and exports completed visit data to CSV.
-
-## Demo data isolation and reset
-
-The seeded baseline is the source for new demo sessions. Each browser session receives its own workspace copied from that baseline, so changes made while exploring do not alter another session's workspace. **Reset Demo** restores the current session's workspace to the original seeded records.
-
-The database seeder recreates the baseline workspace. Existing custom changes to the baseline are not preserved when that seeder is run; session workspaces are separate copies.
-
-## Useful commands
-
-```powershell
-php artisan migrate --seed
+Run the PHPUnit test suite (uses an isolated in-memory/testing database configured in `phpunit.xml`):
+```bash
 php artisan test
-npm run dev
-npm run build
-php artisan route:list
 ```
 
-## Main project locations
+## Known Limitations
 
-| Path | Contents |
-| --- | --- |
-| `app/Http/Controllers/` | Authentication, dashboard, beneficiary, business, visit, schedule, support, report, and demo-control handlers. |
-| `app/Models/` | Eloquent models for users, demo workspaces, programmes, beneficiaries, businesses, visits, assistance, support requests, and activity logs. |
-| `database/migrations/` | Application database schema. |
-| `database/seeders/BaselineDemoSeeder.php` | Fictional baseline accounts and livelihood programme dataset. |
-| `resources/views/pages/` | Authentication and application page templates. |
-| `resources/views/components/` | Shared layouts, KPI cards, badges, and reusable UI components. |
-| `routes/web.php` | Web routes and role-protected endpoints. |
-| `tests/Feature/` | Feature tests for authentication, password resets, demo workspaces, and livelihood workflows. |
+- PDF export uses browser A4 print-to-PDF (`Print / Save PDF`) rather than a server-side PDF binary.
+- Live browser viewport rendering tests were not executed via a headless browser in this environment; responsiveness was verified in the Blade/Tailwind layout structure.
