@@ -25,6 +25,14 @@
             'icon_bg'     => 'rgba(210,255,76,0.15)',
             'icon_color'  => '#D2FF4C',
         ],
+        'graphite' => [
+            'gradient'    => 'linear-gradient(135deg, #FFFFFF 0%, #F0F0EE 100%)',
+            'value_color' => '#202020',
+            'title_color' => '#666666',
+            'desc_color'  => '#777777',
+            'icon_bg'     => '#303030',
+            'icon_color'  => '#D2FF4C',
+        ],
         'blue'   => [
             'gradient'    => 'linear-gradient(135deg, #FAFAF9 0%, #E8E8E6 100%)',
             'value_color' => '#202020',

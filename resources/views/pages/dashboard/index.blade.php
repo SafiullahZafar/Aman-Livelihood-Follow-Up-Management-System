@@ -49,7 +49,7 @@
                 :value="$kpis['active_businesses']"
                 description="Currently operating enterprises"
                 icon="store"
-                accent="navy"
+                accent="graphite"
                 :href="route('businesses.index')"
             />
             <x-kpi-card
