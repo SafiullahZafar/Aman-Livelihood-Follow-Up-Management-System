@@ -49,12 +49,11 @@
                 <div class="mb-4 flex items-center justify-between">
                     <div>
                         <h3 class="text-sm font-bold text-[#1A2332]">Livelihood Progress (PKR)</h3>
-                        <p class="text-xs text-[#9CA3AF] mt-0.5">Monthly revenue, expenses, and net business income</p>
-                    </div>
+                        </div>
                     <div class="flex items-center gap-3 text-[11px] text-[#9CA3AF]">
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#1A2332;"></span>Revenue</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#AEB2BC;"></span>Expenses</span>
-                        <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:#D2FF4C;"></span>Profit</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#1A2332;"></span>Revenue</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:#AEB2BC; border-top: 2px dashed #AEB2BC;"></span>Expenses</span>
+                        <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#D2FF4C; border:1.5px solid #1A2332;"></span>Net Profit</span>
                     </div>
                 </div>
                 <div class="h-72 relative"><canvas id="dashboardPerformanceChart"></canvas></div>
@@ -63,8 +62,7 @@
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
                 <div class="mb-4">
                     <h3 class="text-sm font-bold text-[#1A2332]">Monthly Customer Growth</h3>
-                    <p class="text-xs text-[#9CA3AF] mt-0.5">Paying customers per follow-up month</p>
-                </div>
+                    </div>
                 <div class="h-72 relative"><canvas id="dashboardCustomerChart"></canvas></div>
             </div>
         </div>
@@ -73,13 +71,12 @@
         <div class="bg-white rounded-2xl border border-[#E8EAED] p-6 ">
             <div class="pb-3 border-b border-[#E8EAED] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                 <div>
-                    <h3 class="text-sm font-semibold text-[#1A2332]">Welfare Impact Summary</h3>
+                    <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Welfare Impact Summary</h3>
                     <p class="text-xs text-[#9CA3AF]">Derived strictly from recorded field officer welfare assessments</p>
                 </div>
             </div>
             <div class="mt-4 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
-                    <div class="text-[11px] text-[#9CA3AF]">Improved Income</div>
+                <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]"><div class="text-[11px] text-[#9CA3AF]">Improved Income</div>
                     <div class="mt-1 text-xl font-bold text-[#1A2332]">{{ $welfareImpact['improved_income'] }}</div>
                 </div>
                 <div class="p-3.5 rounded-xl bg-[#F0F2F5] border border-[#E8EAED]">
@@ -109,7 +106,7 @@
         <div class="bg-white rounded-2xl border border-[#E8EAED]  overflow-hidden">
             <div class="p-5 border-b border-[#E8EAED] flex items-center justify-between">
                 <div>
-                    <h3 class="text-sm font-semibold text-[#1A2332]">Visits Due This Week</h3>
+                    <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Visits Due This Week</h3>
                     <p class="text-xs text-[#9CA3AF]">Scheduled field follow-ups for the current week (Monday &ndash; Sunday)</p>
                 </div>
                 <a href="{{ route('visit-schedule.index', ['tab' => 'week']) }}" class="text-xs font-semibold text-[#1A2332] hover:text-[#0D1420]">Full Schedule</a>
@@ -159,7 +156,7 @@
             {{-- Section E: Outstanding Assistance --}}
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
                 <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
-                    <h3 class="text-sm font-semibold text-[#1A2332]">Outstanding Assistance Requests</h3>
+                    <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Outstanding Assistance Requests</h3>
                     <a href="{{ route('support-requests.index') }}" class="text-xs font-semibold text-[#1A2332] hover:underline">View All</a>
                 </div>
                 @if($openSupportRequestsList->isEmpty())
@@ -182,13 +179,13 @@
             {{-- Section F: Recent Activities --}}
             <div class="bg-white rounded-2xl border border-[#E8EAED] p-5 ">
                 <div class="flex items-center justify-between pb-3 border-b border-[#E8EAED]">
-                    <h3 class="text-sm font-semibold text-[#1A2332]">Recent Activities</h3>
+                    <h3 class="text-sm font-bold text-[#1A2332] flex items-center gap-2"><span class="w-1 h-4 rounded-full inline-block" style="background:#D2FF4C;"></span>Recent Activities</h3>
                     <span class="text-xs text-[#9CA3AF]">Live log</span>
                 </div>
                 <div class="mt-4 space-y-4 max-h-80 overflow-y-auto pr-1">
                     @forelse($recentActivities as $activity)
                         <div class="flex items-start gap-3">
-                            <div class="mt-1 w-2 h-2 rounded-full bg-[#1A2332] shrink-0"></div>
+                            <div class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:#D2FF4C; outline:2px solid #1A2332; outline-offset:1px;"></div>
                             <div class="min-w-0 flex-1">
                                 <div class="text-xs font-semibold text-[#1A2332]">{{ $activity->title }}</div>
                                 @if($activity->description)
@@ -225,16 +222,66 @@
                         data: {
                             labels: chartData.labels,
                             datasets: [
-                                { label: 'Monthly Revenue', data: chartData.revenue, borderColor: '#1A2332', borderWidth: 2.5, tension: 0.3, fill: false },
-                                { label: 'Monthly Expenses', data: chartData.expenses, borderColor: '#AEB2BC', borderWidth: 2.5, tension: 0.3, fill: false },
-                                { label: 'Net Business Income', data: chartData.profit, borderColor: '#1A2332', borderWidth: 2.5, tension: 0.3, fill: false }
+                                {
+                                    label: 'Revenue',
+                                    data: chartData.revenue,
+                                    borderColor: '#1A2332',
+                                    backgroundColor: 'rgba(26,35,50,0.06)',
+                                    borderWidth: 3,
+                                    tension: 0.4,
+                                    fill: true,
+                                    pointBackgroundColor: '#1A2332',
+                                    pointRadius: 5,
+                                    pointHoverRadius: 7,
+                                },
+                                {
+                                    label: 'Expenses',
+                                    data: chartData.expenses,
+                                    borderColor: '#AEB2BC',
+                                    backgroundColor: 'rgba(174,178,188,0.04)',
+                                    borderWidth: 2,
+                                    tension: 0.4,
+                                    fill: false,
+                                    borderDash: [5, 4],
+                                    pointBackgroundColor: '#AEB2BC',
+                                    pointRadius: 4,
+                                    pointHoverRadius: 6,
+                                },
+                                {
+                                    label: 'Net Profit',
+                                    data: chartData.profit,
+                                    borderColor: '#D2FF4C',
+                                    backgroundColor: 'rgba(210,255,76,0.12)',
+                                    borderWidth: 3,
+                                    tension: 0.4,
+                                    fill: true,
+                                    pointBackgroundColor: '#D2FF4C',
+                                    pointBorderColor: '#1A2332',
+                                    pointBorderWidth: 2,
+                                    pointRadius: 5,
+                                    pointHoverRadius: 7,
+                                }
                             ]
                         },
                         options: {
                             responsive: true,
                             maintainAspectRatio: false,
-                            plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (ctx) => `${ctx.dataset.label}: PKR ${Number(ctx.raw).toLocaleString()}` } } },
-                            scales: { y: { beginAtZero: true, ticks: { callback: (val) => 'PKR ' + Number(val).toLocaleString() } } }
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: (ctx) => ` ${ctx.dataset.label}: PKR ${Number(ctx.raw).toLocaleString()}`
+                                    }
+                                }
+                            },
+                            scales: {
+                                y: {
+                                    beginAtZero: true,
+                                    grid: { color: 'rgba(0,0,0,0.04)' },
+                                    ticks: { callback: (val) => 'PKR ' + Number(val).toLocaleString(), font: { size: 11 } }
+                                },
+                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                            }
                         }
                     });
                 }
@@ -245,9 +292,23 @@
                         type: 'bar',
                         data: {
                             labels: chartData.labels,
-                            datasets: [{ label: 'Customers', data: chartData.customers, backgroundColor: '#1A2332', borderRadius: 8, barThickness: 36 }]
+                            datasets: [{
+                                label: 'Customers',
+                                data: chartData.customers,
+                                backgroundColor: ['#1A2332', '#2D3F55', '#D2FF4C'],
+                                borderRadius: 10,
+                                barThickness: 40,
+                            }]
                         },
-                        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, ticks: { precision: 0 } } } }
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: { legend: { display: false } },
+                            scales: {
+                                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { precision: 0, font: { size: 11 } } },
+                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                            }
+                        }
                     });
                 }
             });
