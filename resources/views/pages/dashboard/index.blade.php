@@ -59,10 +59,55 @@
                 <div class="h-72 relative"><canvas id="dashboardPerformanceChart"></canvas></div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
-                <div class="mb-4">
-                    <h3 class="text-sm font-bold text-[#1A2332]">Monthly Customer Growth</h3>
-                    </div>
+            <div class="bg-white rounded-2xl border border-[#E8EAED] p-5" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);"
+                 x-data="{
+                    selected: 'all',
+                    bizData: @js($businessCustomerData),
+                    chart: null,
+                    init() {
+                        this.renderChart();
+                    },
+                    renderChart() {
+                        const ctx = document.getElementById('dashboardCustomerChart');
+                        if (!ctx || !window.Chart) return;
+                        const d = this.bizData[this.selected];
+                        if (this.chart) this.chart.destroy();
+                        this.chart = new window.Chart(ctx, {
+                            type: 'bar',
+                            data: {
+                                labels: d.labels,
+                                datasets: [{
+                                    label: 'Customers',
+                                    data: d.customers,
+                                    backgroundColor: ['#1A2332', '#2D3F55', '#D2FF4C'],
+                                    borderRadius: 10,
+                                    barThickness: 40,
+                                }]
+                            },
+                            options: {
+                                responsive: true,
+                                maintainAspectRatio: false,
+                                plugins: { legend: { display: false } },
+                                scales: {
+                                    y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { precision: 0, font: { size: 11 } } },
+                                    x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                                }
+                            }
+                        });
+                    }
+                 }">
+                <div class="mb-4 flex items-center justify-between gap-3">
+                    <h3 class="text-sm font-bold text-[#1A2332]">Customer Growth</h3>
+                    <select
+                        x-model="selected"
+                        @change="renderChart()"
+                        class="text-xs border border-[#E8EAED] rounded-lg px-2.5 py-1.5 text-[#1A2332] bg-[#F0F2F5] focus:outline-none focus:border-[#1A2332] cursor-pointer"
+                    >
+                        @foreach($businessCustomerData as $key => $biz)
+                            <option value="{{ $key }}">{{ $biz['name'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="h-72 relative"><canvas id="dashboardCustomerChart"></canvas></div>
             </div>
         </div>
@@ -286,31 +331,7 @@
                     });
                 }
 
-                const custCtx = document.getElementById('dashboardCustomerChart');
-                if (custCtx && window.Chart) {
-                    new window.Chart(custCtx, {
-                        type: 'bar',
-                        data: {
-                            labels: chartData.labels,
-                            datasets: [{
-                                label: 'Customers',
-                                data: chartData.customers,
-                                backgroundColor: ['#1A2332', '#2D3F55', '#D2FF4C'],
-                                borderRadius: 10,
-                                barThickness: 40,
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
-                            scales: {
-                                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { precision: 0, font: { size: 11 } } },
-                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
-                            }
-                        }
-                    });
-                }
+                // Customer chart now handled by Alpine.js dropdown component above
             });
         </script>
     @endpush

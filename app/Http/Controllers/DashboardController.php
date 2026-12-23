@@ -75,6 +75,28 @@ class DashboardController extends Controller
             ->orderBy('follow_up_number')
             ->get();
 
+        // Per-business customer data for the dropdown filter
+        $allBusinesses = (clone $businessQuery)->get();
+        $businessCustomerData = [];
+        // "All" — aggregate across all businesses per month
+        $allMonthsData = $completedVisitsForCharts->groupBy('follow_up_number');
+        $allLabels = $allMonthsData->keys()->map(fn($m) => "Month {$m}")->values()->toArray();
+        $businessCustomerData['all'] = [
+            'name' => 'All Businesses',
+            'labels' => $allLabels,
+            'customers' => $allMonthsData->map(fn($visits) => (int) $visits->sum('customers_count'))->values()->toArray(),
+        ];
+        // Per business
+        foreach ($allBusinesses as $biz) {
+            $bizVisits = $completedVisitsForCharts->where('business_id', $biz->id)->sortBy('follow_up_number');
+            if ($bizVisits->isEmpty()) continue;
+            $businessCustomerData[(string) $biz->id] = [
+                'name' => $biz->name,
+                'labels' => $bizVisits->map(fn($v) => "Month {$v->follow_up_number}")->values()->toArray(),
+                'customers' => $bizVisits->map(fn($v) => (int) $v->customers_count)->values()->toArray(),
+            ];
+        }
+
         // Welfare Impact counts from latest recorded assessment per business
         $latestAssessmentsByBusiness = (clone $visitQuery)
             ->where('visit_status', FollowUpVisit::STATUS_COMPLETED)
@@ -129,6 +151,7 @@ class DashboardController extends Controller
             'visitsDueThisWeek' => $visitsDueThisWeek,
             'openSupportRequestsList' => $openSupportRequestsList,
             'recentActivities' => $recentActivities,
+            'businessCustomerData' => $businessCustomerData,
         ]);
     }
 }
