@@ -65,7 +65,22 @@
         </div>
 
         @if($viewMode === 'calendar')
-            <div class="bg-white rounded-[12px] border border-[#E4E7EC] shadow-2xs overflow-hidden">
+            {{-- Calendar hidden on mobile — show list fallback --}}
+            <div class="block sm:hidden">
+                <div class="bg-white rounded-2xl border border-[#E4E7EC] p-4 text-center" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+                    <i data-lucide="calendar" style="width:32px;height:32px;color:#AEB2BC;" class="mx-auto mb-3"></i>
+                    <p class="text-sm font-semibold text-[#1A2332]">Calendar view is best on a larger screen.</p>
+                    <p class="text-xs text-[#9CA3AF] mt-1 mb-4">Switch to List view to see your visits on mobile.</p>
+                    <a href="{{ route('visit-schedule.index', ['view' => 'list', 'tab' => $tab, 'month' => $calendarMonth->format('Y-m')]) }}"
+                       class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold text-white"
+                       style="background:#1A2332;">
+                        <i data-lucide="list" class="w-4 h-4"></i> Switch to List View
+                    </a>
+                </div>
+            </div>
+
+            {{-- Full calendar — desktop only --}}
+            <div class="hidden sm:block bg-white rounded-2xl border border-[#E4E7EC] overflow-hidden" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
                 <div class="p-4 border-b border-[#E4E7EC] flex flex-wrap items-center justify-between gap-3">
                     <div class="text-base font-bold text-[#182230]">{{ $calendarMonth->format('F Y') }}</div>
                     <div class="flex items-center gap-2">
@@ -105,6 +120,7 @@
                     @endforeach
                 </div>
             </div>
+            </div>{{-- end hidden sm:block --}}
         @else
             @if($visits->isEmpty())
                 <x-empty-state icon="calendar-x" title="No visits in this view" description="There are no field follow-ups matching the selected schedule filter." />

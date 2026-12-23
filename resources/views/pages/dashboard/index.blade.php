@@ -1,15 +1,15 @@
 <x-layouts.app title="Programme Dashboard" :breadcrumbs="[['label' => 'Programme Dashboard']]">
     <div x-data="{ reopenModalOpen: false }" class="space-y-8">
         {{-- Page Header --}}
-        <div class="flex items-center justify-between gap-4 py-3 mb-4" style="border-bottom: 1px solid #E8EAED;">
-            <h2 class="text-2xl font-extrabold text-[#1A2332] tracking-tight whitespace-nowrap">Welcome back, {{ $currentUserName }}</h2>
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 py-3 mb-4" style="border-bottom: 1px solid #E8EAED;">
+            <h2 class="text-xl sm:text-2xl font-extrabold text-[#1A2332] tracking-tight">Welcome back, {{ $currentUserName }}</h2>
 
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-2 flex-wrap">
                 <form method="GET" action="{{ route('dashboard') }}">
                     <select
                         name="range"
                         onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-[#E8EAED] bg-white text-xs font-medium text-[#1A2332] focus:outline-none min-h-[40px]"
+                        class="px-3 py-2 rounded-xl border border-[#E8EAED] bg-white text-xs font-medium text-[#1A2332] focus:outline-none min-h-[40px] max-w-[200px] sm:max-w-none"
                     >
                         <option value="all" {{ $range === 'all' ? 'selected' : '' }}>All 3 Months (Sep &ndash; Dec 2026)</option>
                         <option value="last_60" {{ $range === 'last_60' ? 'selected' : '' }}>Last 60 Days</option>
@@ -21,13 +21,14 @@
                 <button
                     type="button"
                     @click="reopenModalOpen = true"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold min-h-[40px] transition-all text-white whitespace-nowrap"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold min-h-[40px] transition-all text-white"
                     style="background:#1A2332;"
                     onmouseover="this.style.background='#0D1420'"
                     onmouseout="this.style.background='#1A2332'"
                 >
                     <i data-lucide="play-circle" class="w-4 h-4" style="color:#D2FF4C;"></i>
-                    Try Month 3 Follow-Up
+                    <span class="hidden sm:inline">Try Month 3 Follow-Up</span>
+                    <span class="sm:hidden">Month 3</span>
                 </button>
                 @endif
             </div>
@@ -67,7 +68,7 @@
                     <div>
                         <h3 class="text-sm font-bold text-[#1A2332]">Livelihood Progress (PKR)</h3>
                         </div>
-                    <div class="flex items-center gap-3 text-[11px] text-[#9CA3AF]">
+                    <div class="flex items-center gap-3 flex-wrap text-[11px] text-[#9CA3AF]">
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#1A2332;"></span>Revenue</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-0.5 inline-block" style="background:#AEB2BC; border-top: 2px dashed #AEB2BC;"></span>Expenses</span>
                         <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm inline-block" style="background:#D2FF4C; border:1.5px solid #1A2332;"></span>Net Profit</span>
@@ -282,56 +283,79 @@
         />
     </div>
 
-    @if(auth()->user()->canAccessModule('follow_ups'))
     @push('scripts')
         <script>
             document.addEventListener('DOMContentLoaded', () => {
-                const chartData = @json($chartData);
+                const raw = @json($chartData);
+
+                // On small screens deduplicate to one point per month label
+                // On large screens show all individual data points
+                const isSmall = window.innerWidth < 768;
+
+                let labels, revenue, expenses, profit;
+
+                if (isSmall) {
+                    // Deduplicate — keep last value per month
+                    const seen = {};
+                    raw.labels.forEach((lbl, i) => { seen[lbl] = i; });
+                    const idxs = Object.values(seen);
+                    labels   = idxs.map(i => raw.labels[i]);
+                    revenue  = idxs.map(i => raw.revenue[i]);
+                    expenses = idxs.map(i => raw.expenses[i]);
+                    profit   = idxs.map(i => raw.profit[i]);
+                } else {
+                    // Full granular data for large screens
+                    labels   = raw.labels;
+                    revenue  = raw.revenue;
+                    expenses = raw.expenses;
+                    profit   = raw.profit;
+                }
+
                 const perfCtx = document.getElementById('dashboardPerformanceChart');
                 if (perfCtx && window.Chart) {
                     new window.Chart(perfCtx, {
                         type: 'line',
                         data: {
-                            labels: chartData.labels,
+                            labels,
                             datasets: [
                                 {
                                     label: 'Revenue',
-                                    data: chartData.revenue,
+                                    data: revenue,
                                     borderColor: '#1A2332',
                                     backgroundColor: 'rgba(26,35,50,0.06)',
-                                    borderWidth: 3,
+                                    borderWidth: isSmall ? 2 : 2.5,
                                     tension: 0.4,
                                     fill: true,
                                     pointBackgroundColor: '#1A2332',
-                                    pointRadius: 5,
-                                    pointHoverRadius: 7,
+                                    pointRadius: isSmall ? 4 : 5,
+                                    pointHoverRadius: isSmall ? 6 : 7,
                                 },
                                 {
                                     label: 'Expenses',
-                                    data: chartData.expenses,
+                                    data: expenses,
                                     borderColor: '#AEB2BC',
                                     backgroundColor: 'rgba(174,178,188,0.04)',
-                                    borderWidth: 2,
+                                    borderWidth: isSmall ? 1.5 : 2,
                                     tension: 0.4,
                                     fill: false,
                                     borderDash: [5, 4],
                                     pointBackgroundColor: '#AEB2BC',
-                                    pointRadius: 4,
-                                    pointHoverRadius: 6,
+                                    pointRadius: isSmall ? 3 : 4,
+                                    pointHoverRadius: isSmall ? 4 : 5,
                                 },
                                 {
                                     label: 'Net Profit',
-                                    data: chartData.profit,
+                                    data: profit,
                                     borderColor: '#D2FF4C',
-                                    backgroundColor: 'rgba(210,255,76,0.12)',
-                                    borderWidth: 3,
+                                    backgroundColor: 'rgba(210,255,76,0.10)',
+                                    borderWidth: isSmall ? 2 : 2.5,
                                     tension: 0.4,
                                     fill: true,
                                     pointBackgroundColor: '#D2FF4C',
                                     pointBorderColor: '#1A2332',
-                                    pointBorderWidth: 2,
-                                    pointRadius: 5,
-                                    pointHoverRadius: 7,
+                                    pointBorderWidth: 1.5,
+                                    pointRadius: isSmall ? 3 : 5,
+                                    pointHoverRadius: isSmall ? 5 : 6,
                                 }
                             ]
                         },
@@ -350,41 +374,23 @@
                                 y: {
                                     beginAtZero: true,
                                     grid: { color: 'rgba(0,0,0,0.04)' },
-                                    ticks: { callback: (val) => 'PKR ' + Number(val).toLocaleString(), font: { size: 11 } }
+                                    ticks: {
+                                        callback: (val) => 'PKR ' + Number(val).toLocaleString(),
+                                        font: { size: isSmall ? 9 : 11 },
+                                        maxTicksLimit: isSmall ? 5 : 7
+                                    }
                                 },
-                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+                                x: {
+                                    grid: { display: false },
+                                    ticks: { font: { size: isSmall ? 9 : 11 } }
+                                }
                             }
                         }
                     });
                 }
 
-                const custCtx = document.getElementById('dashboardCustomerChart');
-                if (custCtx && window.Chart) {
-                    new window.Chart(custCtx, {
-                        type: 'bar',
-                        data: {
-                            labels: chartData.labels,
-                            datasets: [{
-                                label: 'Customers',
-                                data: chartData.customers,
-                                backgroundColor: ['#1A2332', '#2D3F55', '#D2FF4C'],
-                                borderRadius: 10,
-                                barThickness: 40,
-                            }]
-                        },
-                        options: {
-                            responsive: true,
-                            maintainAspectRatio: false,
-                            plugins: { legend: { display: false } },
-                            scales: {
-                                y: { beginAtZero: true, grid: { color: 'rgba(0,0,0,0.04)' }, ticks: { precision: 0, font: { size: 11 } } },
-                                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
-                            }
-                        }
-                    });
-                }
+                // Customer chart handled by Alpine dropdown
             });
         </script>
     @endpush
-    @endif
 </x-layouts.app>

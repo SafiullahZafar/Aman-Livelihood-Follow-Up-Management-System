@@ -101,10 +101,11 @@
         @if($requests->isEmpty())
             <x-empty-state icon="life-buoy" title="No assistance requests found" description="No assistance requests match the current filter criteria." />
         @else
-            <div class="bg-white rounded-[12px] border border-[#E4E7EC] shadow-2xs overflow-x-auto">
+            {{-- Desktop Table --}}
+            <div class="hidden md:block bg-white rounded-2xl border border-[#E4E7EC] overflow-x-auto" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
                 <table class="w-full text-left border-collapse">
                     <thead>
-                        <tr class="bg-[#F5F7F9] border-b border-[#E4E7EC] text-[11px] font-semibold uppercase tracking-wider text-[#667085]">
+                        <tr class="border-b border-[#E4E7EC] text-[11px] font-bold uppercase tracking-widest" style="background:#F0F2F5; color:#9CA3AF;">
                             <th class="py-3 px-4">Request ID</th>
                             <th class="py-3 px-4">Beneficiary</th>
                             <th class="py-3 px-4">Supported Business</th>
@@ -116,31 +117,63 @@
                             <th class="py-3 px-4 text-right">Action</th>
                         </tr>
                     </thead>
-                    <tbody class="divide-y divide-[#E4E7EC] text-sm">
+                    <tbody class="divide-y divide-[#F3F4F6] text-sm">
                         @foreach($requests as $req)
-                            <tr class="hover:bg-[#F5F7F9]/60">
-                                <td class="py-3.5 px-4 font-semibold">{{ $req->request_code }}</td>
-                                <td class="py-3.5 px-4">{{ $req->beneficiary->name }}</td>
-                                <td class="py-3.5 px-4 text-[#667085]">{{ $req->business->name }}</td>
-                                <td class="py-3.5 px-4 font-medium">{{ $req->request_type }}</td>
-                                <td class="py-3.5 px-4 text-[#667085]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $req->requestedBy->name }}</td>
-                                <td class="py-3.5 px-4 text-[#667085]">{{ $req->request_date->format('d M Y') }}</td>
+                            <tr onmouseover="this.style.background='#F9FAFB'" onmouseout="this.style.background='transparent'">
+                                <td class="py-3.5 px-4 font-bold text-[#1A2332]">{{ $req->request_code }}</td>
+                                <td class="py-3.5 px-4 text-[#1A2332]">{{ $req->beneficiary->name }}</td>
+                                <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $req->business->name }}</td>
+                                <td class="py-3.5 px-4 font-medium text-[#1A2332]">{{ $req->request_type }}</td>
+                                <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $isGenericDemo && !auth()->user()->isProgrammeManager() ? 'Demo Field Officer' : $req->requestedBy->name }}</td>
+                                <td class="py-3.5 px-4 text-[#9CA3AF]">{{ $req->request_date->format('d M Y') }}</td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->priority" /></td>
                                 <td class="py-3.5 px-4"><x-status-badge :status="$req->status" /></td>
                                 <td class="py-3.5 px-4 text-right">
-                                    <button type="button" @click="openRequest({{ $req->id }})" class="inline-flex items-center px-3 py-1.5 rounded-[8px] bg-[#1A2332] text-white text-xs font-semibold hover:bg-[#0D1420]">View Request</button>
+                                    <button type="button" @click="openRequest({{ $req->id }})"
+                                        class="inline-flex items-center px-3 py-1.5 rounded-lg text-white text-xs font-semibold transition-all"
+                                        style="background:#1A2332;"
+                                        onmouseover="this.style.background='#0D1420'" onmouseout="this.style.background='#1A2332'">
+                                        View Request
+                                    </button>
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
                 </table>
             </div>
+
+            {{-- Mobile Cards --}}
+            <div class="md:hidden space-y-3">
+                @foreach($requests as $req)
+                    <div class="bg-white rounded-2xl border border-[#E4E7EC] p-4" style="box-shadow:0 1px 4px rgba(0,0,0,0.05);">
+                        <div class="flex items-start justify-between gap-2 mb-3">
+                            <div>
+                                <div class="text-xs font-bold text-[#1A2332]">{{ $req->request_code }}</div>
+                                <div class="text-sm font-semibold text-[#1A2332] mt-0.5">{{ $req->request_type }}</div>
+                                <div class="text-xs text-[#9CA3AF] mt-0.5">{{ $req->beneficiary->name }} &bull; {{ $req->business->name }}</div>
+                            </div>
+                            <div class="flex flex-col items-end gap-1.5">
+                                <x-status-badge :status="$req->status" />
+                                <x-status-badge :status="$req->priority" />
+                            </div>
+                        </div>
+                        <div class="text-xs text-[#9CA3AF] mb-3">{{ $req->request_date->format('d M Y') }}</div>
+                        <button type="button" @click="openRequest({{ $req->id }})"
+                            class="w-full py-2.5 rounded-xl text-white text-xs font-bold transition-all"
+                            style="background:#1A2332;"
+                            onmouseover="this.style.background='#0D1420'" onmouseout="this.style.background='#1A2332'">
+                            View Request
+                        </button>
+                    </div>
+                @endforeach
+            </div>
+
             <div>{{ $requests->links() }}</div>
         @endif
 
         {{-- Detail Drawer --}}
         <div x-show="selected" x-cloak class="fixed inset-0 z-50 flex justify-end bg-[#1A2332]/50">
-            <div @click.outside="selected = null" class="bg-white w-full max-w-lg h-full overflow-y-auto p-6 shadow-2xl">
+            <div @click.outside="selected = null" class="bg-white w-full max-w-lg h-full overflow-y-auto p-6 shadow-2xl" style="max-width: min(32rem, calc(100vw - 2rem));">
                 <template x-if="selected">
                     <div class="space-y-5">
                         <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#E4E7EC]">
