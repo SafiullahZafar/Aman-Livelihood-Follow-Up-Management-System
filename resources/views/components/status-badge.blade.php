@@ -1,16 +1,25 @@
 @props(['status'])
 
 @php
-    $classes = match ($status) {
-        'Stable', 'Completed', 'Resolved', 'Active', 'Yes' => 'bg-[#16A34A]/10 text-[#16A34A] border-[#16A34A]/20',
-        'Improving', 'Scheduled', 'In Progress', 'Medium', 'Partially' => 'bg-[#2563EB]/10 text-[#2563EB] border-[#2563EB]/20',
-        'Needs Support', 'Pending', 'Struggling', 'High' => 'bg-[#F59E0B]/10 text-[#B45309] border-[#F59E0B]/25',
-        'Overdue', 'Temporarily Closed', 'No' => 'bg-[#DC2626]/10 text-[#DC2626] border-[#DC2626]/20',
-        default => 'bg-slate-100 text-[#667085] border-slate-200',
+    $styles = match ($status) {
+        // ── Green: success, profit, stable, good ──
+        'Stable', 'Completed', 'Resolved', 'Active', 'Yes', 'Improving'
+            => 'background:rgba(22,163,74,0.1); color:#16A34A; border-color:rgba(22,163,74,0.25);',
+
+        // ── Red: danger, failure, overdue ──
+        'Overdue', 'Temporarily Closed', 'No', 'Struggling', 'High'
+            => 'background:rgba(220,38,38,0.1); color:#DC2626; border-color:rgba(220,38,38,0.25);',
+
+        // ── Navy: neutral, in-progress, scheduled, pending ──
+        'Scheduled', 'In Progress', 'Pending', 'Medium', 'Partially', 'Needs Support', 'Low'
+            => 'background:rgba(26,35,50,0.08); color:#1A2332; border-color:rgba(26,35,50,0.15);',
+
+        // ── Default ──
+        default => 'background:#F0F2F5; color:#9CA3AF; border-color:#E4E7EC;',
     };
 @endphp
 
-<span {{ $attributes->merge(['class' => "inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium border {$classes}"]) }}>
+<span {{ $attributes->merge(['class' => 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border']) }}
+      style="{{ $styles }}">
     {{ $status }}
 </span>
-
