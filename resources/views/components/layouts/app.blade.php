@@ -235,12 +235,16 @@
             class="flex-1 flex flex-col min-w-0 transition-all duration-200 ease-in-out"
         >
             {{-- Top Navigation Bar --}}
-            <header class="sticky top-0 z-30 h-16 bg-white border-b border-[#E4E7EC] px-4 sm:px-6 flex items-center justify-between gap-4 no-print">
+            <header class="sticky top-0 z-30 h-16 px-4 sm:px-6 flex items-center justify-between gap-4 no-print"
+                    style="background:#ffffff; border-bottom: 1px solid #E8EAED; box-shadow: 0 1px 4px rgba(0,0,0,0.04);">
                 <div class="flex items-center gap-3 min-w-0">
                     <button
                         type="button"
                         @click="mobileMenuOpen = true"
-                        class="lg:hidden p-2 rounded-[10px] border border-[#E4E7EC] text-[#667085] hover:text-[#182230] hover:bg-[#F5F7F9] min-h-[44px] min-w-[44px] flex items-center justify-center"
+                        class="lg:hidden p-2 rounded-xl border border-[#E4E7EC] min-h-[44px] min-w-[44px] flex items-center justify-center transition-all"
+                        style="color:#1A2332;"
+                        onmouseover="this.style.background='#F0F2F5'"
+                        onmouseout="this.style.background='transparent'"
                         aria-label="Open menu"
                     >
                         <i data-lucide="menu" class="w-5 h-5"></i>
@@ -249,23 +253,28 @@
                     <button
                         type="button"
                         @click="toggleSidebar()"
-                        class="hidden lg:flex p-2 rounded-[10px] border border-[#E4E7EC] text-[#667085] hover:text-[#182230] hover:bg-[#F5F7F9] items-center justify-center"
+                        class="hidden lg:flex p-2 rounded-xl border border-[#E4E7EC] items-center justify-center transition-all"
+                        style="color:#1A2332;"
+                        onmouseover="this.style.background='#F0F2F5'"
+                        onmouseout="this.style.background='transparent'"
                         aria-label="Toggle sidebar"
                     >
                         <i data-lucide="panel-left" class="w-4 h-4"></i>
                     </button>
 
                     <div class="min-w-0">
-                        <h1 class="text-base sm:text-lg font-semibold text-[#182230] truncate">{{ $title }}</h1>
+                        <h1 class="text-base sm:text-lg font-bold tracking-tight truncate" style="color:#1A2332;">{{ $title }}</h1>
                         @if(count($breadcrumbs) > 0)
-                            <nav class="hidden sm:flex items-center gap-1.5 text-xs text-[#667085]" aria-label="Breadcrumb">
-                                <a href="{{ route('dashboard') }}" class="hover:text-[#087F5B]">Home</a>
+                            <nav class="hidden sm:flex items-center gap-1.5 text-xs" style="color:#9CA3AF;" aria-label="Breadcrumb">
+                                <a href="{{ route('dashboard') }}" style="color:#9CA3AF;"
+                                   onmouseover="this.style.color='#1A2332'" onmouseout="this.style.color='#9CA3AF'">Home</a>
                                 @foreach($breadcrumbs as $crumb)
-                                    <i data-lucide="chevron-right" class="w-3 h-3 text-slate-400"></i>
+                                    <i data-lucide="chevron-right" class="w-3 h-3" style="color:#D1D5DB;"></i>
                                     @if(!empty($crumb['url']))
-                                        <a href="{{ $crumb['url'] }}" class="hover:text-[#087F5B] truncate">{{ $crumb['label'] }}</a>
+                                        <a href="{{ $crumb['url'] }}" style="color:#9CA3AF;"
+                                           onmouseover="this.style.color='#1A2332'" onmouseout="this.style.color='#9CA3AF'" class="truncate">{{ $crumb['label'] }}</a>
                                     @else
-                                        <span class="text-[#182230] font-medium truncate">{{ $crumb['label'] }}</span>
+                                        <span class="font-semibold truncate" style="color:#1A2332;">{{ $crumb['label'] }}</span>
                                     @endif
                                 @endforeach
                             </nav>
@@ -274,15 +283,17 @@
                 </div>
 
                 <div class="flex items-center gap-2 sm:gap-3 shrink-0">
-                    {{-- Demo Environment Badge --}}
-                    <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-[#087F5B]/10 text-[#065F46] border border-[#087F5B]/20">
-                        <span class="w-1.5 h-1.5 rounded-full bg-[#087F5B]"></span>
-                        Demo Environment — Fictional Data
+                    {{-- Demo Badge --}}
+                    <span class="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold"
+                          style="background:#1A2332; color:#D2FF4C;">
+                        <span class="w-1.5 h-1.5 rounded-full bg-[#D2FF4C] animate-pulse inline-block"></span>
+                        Demo — Fictional Data
                     </span>
 
-                    {{-- Current Demonstration Date --}}
-                    <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-[10px] bg-[#F5F7F9] border border-[#E4E7EC] text-xs font-medium text-[#182230]">
-                        <i data-lucide="calendar" class="w-3.5 h-3.5 text-[#087F5B]"></i>
+                    {{-- Demo Date --}}
+                    <div class="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[#E4E7EC] text-xs font-medium"
+                         style="background:#F0F2F5; color:#1A2332;">
+                        <i data-lucide="calendar" style="width:13px;height:13px;color:#1A2332;"></i>
                         <span>{{ $demoDate->format('d F Y') }}</span>
                     </div>
 
@@ -291,43 +302,40 @@
                         <button
                             type="button"
                             @click="open = !open"
-                            class="relative p-2 rounded-[10px] border border-[#E4E7EC] text-[#667085] hover:text-[#182230] hover:bg-[#F5F7F9] min-h-[44px] min-w-[44px] flex items-center justify-center"
+                            class="relative p-2 rounded-xl border border-[#E4E7EC] min-h-[40px] min-w-[40px] flex items-center justify-center transition-all"
+                            style="color:#1A2332;"
+                            onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'"
                             aria-label="Notifications"
                         >
-                            <i data-lucide="bell" class="w-5 h-5"></i>
+                            <i data-lucide="bell" class="w-4 h-4"></i>
                             @if($demoNotifications->count() > 0)
-                                <span class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#DC2626] text-white text-[10px] font-semibold flex items-center justify-center">
+                                <span class="absolute -top-1 -right-1 min-w-[17px] h-[17px] px-1 rounded-full text-white text-[10px] font-bold flex items-center justify-center" style="background:#1A2332;">
                                     {{ $demoNotifications->count() }}
                                 </span>
                             @endif
                         </button>
 
-                        <div
-                            x-show="open"
-                            x-cloak
-                            x-transition
-                            class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-[12px] shadow-lg border border-[#E4E7EC] py-2 z-50"
-                        >
-                            <div class="px-4 py-2 border-b border-[#E4E7EC] flex items-center justify-between">
-                                <span class="text-xs font-semibold text-[#182230]">Notifications</span>
-                                <span class="text-[11px] text-[#667085]">{{ $demoNotifications->count() }} active</span>
+                        <div x-show="open" x-cloak x-transition
+                             class="absolute right-0 mt-2 w-80 max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-xl border border-[#E4E7EC] py-2 z-50">
+                            <div class="px-4 py-2.5 border-b border-[#E4E7EC] flex items-center justify-between">
+                                <span class="text-xs font-bold text-[#1A2332]">Notifications</span>
+                                <span class="text-[11px] text-[#9CA3AF]">{{ $demoNotifications->count() }} active</span>
                             </div>
-                            <div class="max-h-72 overflow-y-auto divide-y divide-[#E4E7EC]">
+                            <div class="max-h-72 overflow-y-auto divide-y divide-[#F3F4F6]">
                                 @forelse($demoNotifications as $item)
-                                    <a href="{{ $item['url'] }}" class="block px-4 py-3 hover:bg-[#F5F7F9] transition-colors">
+                                    <a href="{{ $item['url'] }}" class="block px-4 py-3 transition-colors"
+                                       onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'">
                                         <div class="flex items-start gap-2.5">
-                                            <span class="mt-1 w-2 h-2 rounded-full shrink-0 {{ $item['badge_color'] === 'danger' ? 'bg-[#DC2626]' : ($item['badge_color'] === 'warning' ? 'bg-[#F59E0B]' : 'bg-[#2563EB]') }}"></span>
+                                            <span class="mt-1 w-2 h-2 rounded-full shrink-0" style="background:{{ $item['badge_color'] === 'danger' ? '#DC2626' : ($item['badge_color'] === 'warning' ? '#F59E0B' : '#1A2332') }};"></span>
                                             <div class="min-w-0 flex-1">
-                                                <div class="text-xs font-medium text-[#182230] truncate">{{ $item['title'] }}</div>
-                                                <div class="text-[11px] text-[#667085] mt-0.5">{{ $item['subtitle'] }}</div>
-                                                <div class="text-[11px] text-slate-400 mt-0.5">{{ $item['date'] }}</div>
+                                                <div class="text-xs font-semibold text-[#1A2332] truncate">{{ $item['title'] }}</div>
+                                                <div class="text-[11px] text-[#9CA3AF] mt-0.5">{{ $item['subtitle'] }}</div>
+                                                <div class="text-[11px] text-[#AEB2BC] mt-0.5">{{ $item['date'] }}</div>
                                             </div>
                                         </div>
                                     </a>
                                 @empty
-                                    <div class="px-4 py-6 text-center text-xs text-[#667085]">
-                                        No pending support requests or overdue visits.
-                                    </div>
+                                    <div class="px-4 py-6 text-center text-xs text-[#9CA3AF]">No pending support requests or overdue visits.</div>
                                 @endforelse
                             </div>
                         </div>
@@ -338,45 +346,41 @@
                         <button
                             type="button"
                             @click="open = !open"
-                            class="flex items-center gap-2.5 p-1.5 pr-2.5 rounded-[10px] border border-[#E4E7EC] hover:bg-[#F5F7F9] transition-colors min-h-[44px]"
+                            class="flex items-center gap-2 p-1.5 pr-3 rounded-xl border border-[#E4E7EC] transition-all min-h-[40px]"
+                            onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'"
                         >
-                            <div class="w-8 h-8 rounded-full bg-[#087F5B] text-white text-xs font-semibold flex items-center justify-center shrink-0">
+                            <div class="w-7 h-7 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0" style="background:#1A2332; color:#D2FF4C;">
                                 {{ $currentUserInitials }}
                             </div>
                             <div class="hidden sm:block text-left">
-                                <div class="text-xs font-semibold text-[#182230] leading-tight">{{ $currentUserName }}</div>
-                                <div class="text-[11px] text-[#667085] leading-tight">{{ auth()->user()->designation }}</div>
+                                <div class="text-xs font-semibold leading-tight" style="color:#1A2332;">{{ $currentUserName }}</div>
+                                <div class="text-[10px] leading-tight" style="color:#9CA3AF;">{{ auth()->user()->designation }}</div>
                             </div>
-                            <i data-lucide="chevron-down" class="w-4 h-4 text-[#667085] hidden sm:block"></i>
+                            <i data-lucide="chevron-down" class="w-3.5 h-3.5 hidden sm:block" style="color:#9CA3AF;"></i>
                         </button>
 
-                        <div
-                            x-show="open"
-                            x-cloak
-                            x-transition
-                            class="absolute right-0 mt-2 w-60 bg-white rounded-[12px] shadow-lg border border-[#E4E7EC] py-2 z-50"
-                        >
-                            <div class="px-4 py-2 border-b border-[#E4E7EC]">
-                                <div class="text-xs font-semibold text-[#182230]">{{ $currentUserName }}</div>
-                                <div class="text-[11px] text-[#667085]">{{ auth()->user()->email }}</div>
+                        <div x-show="open" x-cloak x-transition
+                             class="absolute right-0 mt-2 w-60 bg-white rounded-2xl shadow-xl border border-[#E4E7EC] py-2 z-50">
+                            <div class="px-4 py-3 border-b border-[#E4E7EC]">
+                                <div class="text-xs font-bold" style="color:#1A2332;">{{ $currentUserName }}</div>
+                                <div class="text-[11px] mt-0.5" style="color:#9CA3AF;">{{ auth()->user()->email }}</div>
                             </div>
 
                             <form method="POST" action="{{ route('demo.switch-perspective') }}">
                                 @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2.5 text-xs font-medium text-[#182230] hover:bg-[#F5F7F9] flex items-center gap-2">
-                                    <i data-lucide="repeat" class="w-4 h-4 text-[#087F5B]"></i>
-                                    <span>
-                                        Switch to {{ auth()->user()->isProgrammeManager() ? 'Field Officer' : 'Programme Manager' }}
-                                    </span>
+                                <button type="submit" class="w-full text-left px-4 py-2.5 text-xs font-medium flex items-center gap-2 transition-colors"
+                                        style="color:#1A2332;"
+                                        onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'">
+                                    <i data-lucide="repeat" style="width:14px;height:14px;color:#1A2332;"></i>
+                                    Switch to {{ auth()->user()->isProgrammeManager() ? 'Field Officer' : 'Programme Manager' }}
                                 </button>
                             </form>
 
-                            <button
-                                type="button"
-                                @click="open = false; resetModalOpen = true"
-                                class="w-full text-left px-4 py-2.5 text-xs font-medium text-[#182230] hover:bg-[#F5F7F9] flex items-center gap-2"
-                            >
-                                <i data-lucide="rotate-ccw" class="w-4 h-4 text-[#F59E0B]"></i>
+                            <button type="button" @click="open = false; resetModalOpen = true"
+                                    class="w-full text-left px-4 py-2.5 text-xs font-medium flex items-center gap-2 transition-colors"
+                                    style="color:#1A2332;"
+                                    onmouseover="this.style.background='#F0F2F5'" onmouseout="this.style.background='transparent'">
+                                <i data-lucide="rotate-ccw" style="width:14px;height:14px;color:#F59E0B;"></i>
                                 <span>Reset Demo Data</span>
                             </button>
 
@@ -384,9 +388,11 @@
 
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="w-full text-left px-4 py-2.5 text-xs font-medium text-[#DC2626] hover:bg-red-50 flex items-center gap-2">
-                                    <i data-lucide="log-out" class="w-4 h-4"></i>
-                                    <span>Sign Out</span>
+                                <button type="submit" class="w-full text-left px-4 py-2.5 text-xs font-medium flex items-center gap-2 transition-colors"
+                                        style="color:#DC2626;"
+                                        onmouseover="this.style.background='#FEF2F2'" onmouseout="this.style.background='transparent'">
+                                    <i data-lucide="log-out" style="width:14px;height:14px;"></i>
+                                    Sign Out
                                 </button>
                             </form>
                         </div>

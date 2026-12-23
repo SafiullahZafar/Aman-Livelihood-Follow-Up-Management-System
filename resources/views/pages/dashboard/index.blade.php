@@ -2,21 +2,17 @@
     <div x-data="{ reopenModalOpen: false }" class="space-y-6">
 
         {{-- Page Header --}}
-        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
                 <h2 class="text-xl font-bold text-[#1A2332]">Welcome back, {{ $currentUserName }}</h2>
-                <p class="mt-1 text-sm text-[#667085]">
-                    Programme overview for Women's Sustainable Livelihood Programme &mdash; tracking business sustainability and field follow-ups.
-                </p>
             </div>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <form method="GET" action="{{ route('dashboard') }}" class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
+                <form method="GET" action="{{ route('dashboard') }}">
                     <select
                         name="range"
                         onchange="this.form.submit()"
-                        class="px-3 py-2 rounded-xl border border-[#E4E7EC] bg-white text-xs font-medium text-[#1A2332] focus:outline-none min-h-[44px]"
-                        style="focus:ring-color: #1A2332;"
+                        class="px-3 py-2 rounded-xl border border-[#E4E7EC] bg-white text-xs font-medium text-[#1A2332] focus:outline-none min-h-[40px]"
                     >
                         <option value="all" {{ $range === 'all' ? 'selected' : '' }}>All 3 Months (Sep &ndash; Dec 2026)</option>
                         <option value="last_60" {{ $range === 'last_60' ? 'selected' : '' }}>Last 60 Days</option>
@@ -24,23 +20,10 @@
                     </select>
                 </form>
 
-                @if(auth()->user()->isProgrammeManager())
-                    <a
-                        href="{{ route('reports.index') }}"
-                        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-[#E4E7EC] bg-white text-xs font-semibold text-[#1A2332] min-h-[44px] transition-all"
-                        style="hover:background:#F0F2F5;"
-                        onmouseover="this.style.background='#F0F2F5'"
-                        onmouseout="this.style.background='#ffffff'"
-                    >
-                        <i data-lucide="file-bar-chart" class="w-4 h-4" style="color:#1A2332;"></i>
-                        View Report
-                    </a>
-                @endif
-
                 <button
                     type="button"
                     @click="reopenModalOpen = true"
-                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold min-h-[44px] transition-all text-white"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold min-h-[40px] transition-all text-white whitespace-nowrap"
                     style="background:#1A2332;"
                     onmouseover="this.style.background='#0D1420'"
                     onmouseout="this.style.background='#1A2332'"
@@ -51,8 +34,8 @@
             </div>
         </div>
 
-        {{-- KPI Cards --}}
-        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
+        {{-- KPI Cards — 4 per row --}}
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 items-stretch">
             <x-kpi-card
                 title="Total Beneficiaries"
                 :value="$kpis['total_beneficiaries']"
